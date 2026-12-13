@@ -23,7 +23,7 @@ export class RolesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activityService: UserActivityService,
-  ) { }
+  ) {}
 
   // ---------------------------------------------------------------------------
   // Create
@@ -38,21 +38,32 @@ export class RolesService {
       throw new ConflictException(`Role "${dto.name}" already exists`);
     }
 
-    const role = await this.prisma.role.create({
-      data: {
-        name: dto.name,
-        description: dto.description,
-        addedBy: userId ? { connect: { id: userId } } : undefined,
-        permissions: dto.permissionIds?.length
-          ? {
-            create: dto.permissionIds.map((permissionId) => ({
-              permission: { connect: { id: permissionId } },
+    const permissionIds = [...new Set(dto.permissionIds ?? [])];
+    const role = await this.prisma.$transaction(
+      async (tx) => {
+        const created = await tx.role.create({
+          data: {
+            name: dto.name,
+            description: dto.description,
+            addedBy: userId ? { connect: { id: userId } } : undefined,
+          },
+        });
+        if (permissionIds.length) {
+          await tx.rolePermission.createMany({
+            data: permissionIds.map((permissionId) => ({
+              roleId: created.id,
+              permissionId,
             })),
-          }
-          : undefined,
+            skipDuplicates: true,
+          });
+        }
+        return tx.role.findUniqueOrThrow({
+          where: { id: created.id },
+          include: ROLE_WITH_PERMISSIONS,
+        });
       },
-      include: ROLE_WITH_PERMISSIONS,
-    });
+      { maxWait: 10_000, timeout: 30_000 },
+    );
 
     this.activityService.log('CREATE', 'roles', userId, {
       id: role.id,
@@ -112,55 +123,36 @@ export class RolesService {
       );
     }
 
-    console.log('permissionIds:', dto.permissionIds);
-    console.log('count:', dto.permissionIds?.length);
-    console.log('unique count:', new Set(dto.permissionIds ?? []).size);
-
-    // If permissionIds is explicitly provided, replace all permissions atomically
-    let updated;
-    if (dto.permissionIds !== undefined) {
-      const permissionIds = [...new Set(dto.permissionIds)];
-
-      updated = await this.prisma.$transaction(async (tx) => {
-        // Delete existing permission links
-        await tx.rolePermission.deleteMany({ where: { roleId: id } });
-
-        // Re-create with the new set
-        const updated = await tx.role.update({
+    // permissionIds, when sent, replaces the whole set. Links are written with
+    // one statement each (not one insert per permission), so the transaction
+    // stays short even when the server is far from the database.
+    const permissionIds =
+      dto.permissionIds !== undefined ? [...new Set(dto.permissionIds)] : null;
+    const updated = await this.prisma.$transaction(
+      async (tx) => {
+        await tx.role.update({
           where: { id },
-          data: {
-            name: dto.name,
-            description: dto.description,
-            permissions: permissionIds.length
-              ? {
-                create: permissionIds.map((permissionId) => ({
-                  permission: { connect: { id: permissionId } },
-                })),
-              }
-              : undefined,
-          },
-          include: ROLE_WITH_PERMISSIONS,
-
-        },
-        );
-
-        return updated;
-      },
-        {
-          maxWait: 6000,
-          timeout: 10000
+          data: { name: dto.name, description: dto.description },
         });
-    }
-
-    // No permissionIds provided — update only the scalar fields
-    updated = await this.prisma.role.update({
-      where: { id },
-      data: {
-        name: dto.name,
-        description: dto.description,
+        if (permissionIds) {
+          await tx.rolePermission.deleteMany({ where: { roleId: id } });
+          if (permissionIds.length) {
+            await tx.rolePermission.createMany({
+              data: permissionIds.map((permissionId) => ({
+                roleId: id,
+                permissionId,
+              })),
+              skipDuplicates: true,
+            });
+          }
+        }
+        return tx.role.findUniqueOrThrow({
+          where: { id },
+          include: ROLE_WITH_PERMISSIONS,
+        });
       },
-      include: ROLE_WITH_PERMISSIONS,
-    });
+      { maxWait: 10_000, timeout: 30_000 },
+    );
 
     await this.activityService.log('UPDATE', 'roles', userId, {
       id: updated.id,
