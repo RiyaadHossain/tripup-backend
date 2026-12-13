@@ -25,4 +25,3 @@ export class ScoringRulesDto {
   @Min(0, { message: 'win must be at least 0' })
   win: number;
 }
-

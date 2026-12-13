@@ -83,17 +83,22 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Update lastLoginAt asynchronously
-    this.prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    }).catch(err => console.error('Failed to update lastLoginAt:', err));
+    this.prisma.user
+      .update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      })
+      .catch((err) => console.error('Failed to update lastLoginAt:', err));
 
     // Log login activity
     this.activityService.log('LOGIN', 'auth', user.id, {
@@ -198,7 +203,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
-    const isValid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    const isValid = await bcrypt.compare(
+      dto.currentPassword,
+      user.passwordHash,
+    );
     if (!isValid) {
       throw new UnauthorizedException('Invalid current password');
     }
@@ -213,19 +221,29 @@ export class AuthService {
       },
     });
 
+    // Security notice (never blocks the response).
+    void this.mailService.sendPasswordChangedEmail(user.email, user.name);
+
     return { message: 'Password updated successfully' };
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
     // Always return success to prevent email enumeration
     if (!user) {
-      return { message: 'If that email is registered, a reset link has been sent.' };
+      return {
+        message: 'If that email is registered, a reset link has been sent.',
+      };
     }
 
     const resetToken = crypto.randomBytes(32).toString('hex');
-    const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+    const hashedToken = crypto
+      .createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
     const expires = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
 
     await this.prisma.user.update({
@@ -236,13 +254,23 @@ export class AuthService {
       },
     });
 
-    await this.mailService.sendPasswordResetEmail(user.email, resetToken);
+    await this.mailService.sendPasswordResetEmail(
+      user.email,
+      resetToken,
+      user.name,
+      60,
+    );
 
-    return { message: 'If that email is registered, a reset link has been sent.' };
+    return {
+      message: 'If that email is registered, a reset link has been sent.',
+    };
   }
 
   async resetPassword(dto: ResetPasswordDto) {
-    const hashedToken = crypto.createHash('sha256').update(dto.token).digest('hex');
+    const hashedToken = crypto
+      .createHash('sha256')
+      .update(dto.token)
+      .digest('hex');
 
     const user = await this.prisma.user.findFirst({
       where: {
@@ -252,7 +280,9 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid or expired password reset token');
+      throw new UnauthorizedException(
+        'Invalid or expired password reset token',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, 12);
@@ -266,6 +296,8 @@ export class AuthService {
         needPasswordChange: false,
       },
     });
+
+    void this.mailService.sendPasswordChangedEmail(user.email, user.name);
 
     return { message: 'Password has been successfully reset' };
   }

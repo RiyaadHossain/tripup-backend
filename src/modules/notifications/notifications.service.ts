@@ -61,6 +61,47 @@ export class NotificationsService {
   }
 
   /**
+   * One notification per person involved in a task (its creator, assignees,
+   * people mentioned in it and people who commented), never to the person who
+   * made the change. `message` receives the actor's name.
+   */
+  async notifyTaskActivity(params: {
+    taskId: string;
+    taskCode?: string | null;
+    taskTitle: string;
+    actorId?: string | null;
+    recipientIds: Iterable<string | null | undefined>;
+    type: NotificationType;
+    title: string;
+    message: (actorName: string, taskLabel: string) => string;
+    metadata?: Record<string, unknown>;
+  }): Promise<void> {
+    const { taskId, taskCode, taskTitle, actorId, type, title, metadata } = params;
+    const recipients = new Set<string>();
+    for (const uid of params.recipientIds) {
+      if (uid && uid !== actorId) recipients.add(uid);
+    }
+    if (recipients.size === 0) return;
+
+    const actorName = await this.getActorName(actorId);
+    const taskLabel = taskCode ? `${taskCode} "${taskTitle}"` : `"${taskTitle}"`;
+    const message = params.message(actorName, taskLabel);
+
+    await this.create(
+      [...recipients].map((uid) => ({
+        userId: uid,
+        title,
+        message,
+        type,
+        module: 'tasks',
+        resourceId: taskId,
+        metadata: { taskId, taskCode, taskTitle, actorId, ...metadata },
+        triggeredById: actorId ?? undefined,
+      })),
+    );
+  }
+
+  /**
    * Action Trigger: Task assigned to user(s)
    */
   async notifyTaskAssigned(params: {

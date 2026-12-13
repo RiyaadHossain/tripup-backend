@@ -13,10 +13,16 @@ export interface Employee {
   avatar: string | null;
 }
 
+export interface TeamDepartment {
+  id: string;
+  name: string;
+}
+
 export interface Team {
   id: string;
   name: string;
-  category: string;
+  departmentId: string;
+  department: TeamDepartment | null;
   description: string | null;
   leaderId: string;
   memberIds: string[];
@@ -56,6 +62,9 @@ export interface Challenge {
   reward: string;
   createdAt: string;
   updatedAt: string;
+  winnerTeamId?: string | null;
+  completedAt?: string | null;
+  audit?: AuditInfo;
 }
 
 export interface PerformanceRecord {
@@ -70,6 +79,23 @@ export interface PerformanceRecord {
   tasks: number;
 }
 
+/** Who created and last changed an item. */
+export interface AuditInfo {
+  createdBy: { id: string; name: string } | null;
+  createdAt: string | null;
+  updatedBy: { id: string; name: string } | null;
+  updatedAt: string;
+}
+
+export type CompetitionActivityKind =
+  | 'team'
+  | 'challenge'
+  | 'badge'
+  | 'achievement'
+  | 'milestone'
+  | 'scoring'
+  | 'winners';
+
 export interface Badge {
   id: string;
   title: string;
@@ -77,6 +103,7 @@ export interface Badge {
   icon: string;
   metric: TargetMetric;
   target: number;
+  audit?: AuditInfo;
 }
 
 export interface Achievement {
@@ -86,6 +113,12 @@ export interface Achievement {
   date: string;
   description?: string;
   badgeId?: string;
+  /** badge | milestone | challenge | winner | manual */
+  kind?: string;
+  /** Month (YYYY-MM) or challenge/milestone the award is for. */
+  period?: string;
+  /** When it was awarded (ISO). */
+  awardedAt?: string;
 }
 
 export interface Milestone {
@@ -97,12 +130,16 @@ export interface Milestone {
   start: string;
   end: string;
   active: boolean;
+  completedAt?: string | null;
+  audit?: AuditInfo;
 }
 
 export interface WinnerSnapshot {
   id: string;
   name: string;
+  /** Department name (older snapshots may hold the former category). */
   category?: string;
+  department?: string;
   team?: string;
   avatar?: string;
   leads: number;
@@ -118,4 +155,3 @@ export interface MonthlyWinners {
   team?: WinnerSnapshot;
   individual?: WinnerSnapshot;
 }
-

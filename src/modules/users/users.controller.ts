@@ -1,10 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionGuard } from 'src/common/guards/permission.guard';
 import { SuperAdminGuard } from 'src/common/guards/super-admin.guard';
 import { Permission } from 'src/common/decorators/permission.decorator';
 import { perm } from 'src/common/constants/permissions.constant';
 import { UsersService } from './users.service';
+import { MemberPerformanceService } from './member-performance.service';
+import { MemberPerformanceQueryDto } from './dto/member-performance-query.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
@@ -12,7 +14,10 @@ import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 @UseGuards(JwtAuthGuard, PermissionGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly performanceService: MemberPerformanceService,
+  ) {}
 
   /**
    * POST /users
@@ -47,6 +52,22 @@ export class UsersController {
   @Get('listing')
   findListing(@Request() req: { user?: JwtPayload }) {
     return this.usersService.findSummary(req?.user?.sub);
+  }
+
+  /**
+   * GET /users/:id/performance?days=30&tzOffset=360
+   * Member profile + performance analytics (leads, tasks, check-ins).
+   * Members can always view their own; viewing others requires
+   * team_management.read or user_activity.read (or Super Admin).
+   */
+  @Get(':id/performance')
+  getPerformance(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query() query: MemberPerformanceQueryDto,
+    @Request() req: { user: JwtPayload },
+  ) {
+    this.performanceService.assertCanView(req.user, id);
+    return this.performanceService.getPerformance(id, query);
   }
 
   /**

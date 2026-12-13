@@ -170,11 +170,6 @@ export type UserActivity = Prisma.UserActivityModel
  */
 export type Design = Prisma.DesignModel
 /**
- * Model CompetitionCategory
- * 
- */
-export type CompetitionCategory = Prisma.CompetitionCategoryModel
-/**
  * Model CompetitionTeam
  * 
  */

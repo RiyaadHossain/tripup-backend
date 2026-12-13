@@ -14,7 +14,7 @@ export class DepartmentRepository {
     return this.prisma.department.findMany({
       orderBy: { name: 'asc' },
       include: {
-        _count: { select: { tasks: true } },
+        _count: { select: { tasks: true, competitionTeams: true } },
       },
     });
   }
@@ -32,6 +32,10 @@ export class DepartmentRepository {
 
   async update(id: string, data: Prisma.DepartmentUpdateInput) {
     return this.prisma.department.update({ where: { id }, data });
+  }
+
+  async countTeams(id: string) {
+    return this.prisma.competitionTeam.count({ where: { departmentId: id } });
   }
 
   async delete(id: string) {

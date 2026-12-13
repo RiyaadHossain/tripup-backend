@@ -12,10 +12,11 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
 import { CompetitionPermissionGuard } from '../guards/competition-permission.guard';
 import { CompetitionService } from '../services/competition.service';
-import { CreateCategoryDto } from '../dto/create-category.dto';
+import { CompetitionAwardsService } from '../services/competition-awards.service';
 import { CreateTeamDto } from '../dto/create-team.dto';
 import { PatchTeamDto } from '../dto/patch-team.dto';
 import { ScoringRulesDto } from '../dto/scoring-rules.dto';
@@ -33,36 +34,28 @@ import { FinalizeWinnerDto } from '../dto/finalize-winner.dto';
 @UseGuards(JwtAuthGuard, CompetitionPermissionGuard)
 @Controller('competition')
 export class CompetitionController {
-  constructor(private readonly service: CompetitionService) {}
+  constructor(
+    private readonly service: CompetitionService,
+    private readonly awards: CompetitionAwardsService,
+  ) {}
 
   // ---------------------------------------------------------------------------
   // 1. Bootstrap / Overview
   // ---------------------------------------------------------------------------
   @Get('overview')
   async getOverview(@Query('month') month?: string) {
+    // Hand out any awards earned since the last check first.
+    await this.awards.syncIfStale();
     const data = await this.service.getOverview(month);
     return { success: true, data };
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Categories
+  // 2. Departments (read-only here; managed under Task Management)
   // ---------------------------------------------------------------------------
-  @Get('categories')
-  async getCategories() {
-    const data = await this.service.getCategories();
-    return { success: true, data };
-  }
-
-  @Post('categories')
-  @HttpCode(HttpStatus.CREATED)
-  async createCategory(@Body() dto: CreateCategoryDto) {
-    const data = await this.service.createCategory(dto);
-    return { success: true, data };
-  }
-
-  @Delete('categories/:name')
-  async deleteCategory(@Param('name') name: string) {
-    const data = await this.service.deleteCategory(name);
+  @Get('departments')
+  async getDepartments() {
+    const data = await this.service.getDepartments();
     return { success: true, data };
   }
 
@@ -72,11 +65,11 @@ export class CompetitionController {
   @Get('teams')
   async getTeams(
     @Query('active') active?: string,
-    @Query('category') category?: string,
+    @Query('departmentId') departmentId?: string,
   ) {
     const activeBool =
       active === 'true' ? true : active === 'false' ? false : undefined;
-    const data = await this.service.getTeams(activeBool, category);
+    const data = await this.service.getTeams(activeBool, departmentId);
     return { success: true, data };
   }
 
@@ -88,26 +81,43 @@ export class CompetitionController {
 
   @Post('teams')
   @HttpCode(HttpStatus.CREATED)
-  async createTeam(@Body() dto: CreateTeamDto) {
-    const data = await this.service.createTeam(dto);
+  async createTeam(
+    @Body() dto: CreateTeamDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.createTeam(dto, actorId);
     return { success: true, data };
   }
 
   @Patch('teams/:id')
-  async patchTeam(@Param('id') id: string, @Body() dto: PatchTeamDto) {
-    const data = await this.service.patchTeam(id, dto);
+  async patchTeam(
+    @Param('id') id: string,
+    @Body() dto: PatchTeamDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.patchTeam(id, dto, actorId);
     return { success: true, data };
   }
 
   @Delete('teams/:id')
-  async deleteTeam(@Param('id') id: string) {
-    const data = await this.service.deleteTeam(id);
+  async deleteTeam(
+    @Param('id') id: string,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.deleteTeam(id, actorId);
     return { success: true, data };
   }
 
   // ---------------------------------------------------------------------------
   // 4. Scoring Rules (Global Defaults)
   // ---------------------------------------------------------------------------
+  /** Recent changes to teams, challenges, badges, milestones and scoring. */
+  @Get('activity')
+  async getActivity(@Query('limit') limit?: string) {
+    const data = await this.service.getActivity(Number(limit) || 50);
+    return { success: true, data };
+  }
+
   @Get('scoring-rules')
   async getScoringRules() {
     const data = await this.service.getScoringRules();
@@ -115,8 +125,11 @@ export class CompetitionController {
   }
 
   @Put('scoring-rules')
-  async putScoringRules(@Body() dto: ScoringRulesDto) {
-    const data = await this.service.putScoringRules(dto);
+  async putScoringRules(
+    @Body() dto: ScoringRulesDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.putScoringRules(dto, actorId);
     return { success: true, data };
   }
 
@@ -144,8 +157,11 @@ export class CompetitionController {
 
   @Post('challenges')
   @HttpCode(HttpStatus.CREATED)
-  async createChallenge(@Body() dto: CreateChallengeDto) {
-    const data = await this.service.createChallenge(dto);
+  async createChallenge(
+    @Body() dto: CreateChallengeDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.createChallenge(dto, actorId);
     return { success: true, data };
   }
 
@@ -153,8 +169,9 @@ export class CompetitionController {
   async patchChallenge(
     @Param('id') id: string,
     @Body() dto: PatchChallengeDto,
+    @CurrentUser('sub') actorId: string,
   ) {
-    const data = await this.service.patchChallenge(id, dto);
+    const data = await this.service.patchChallenge(id, dto, actorId);
     return { success: true, data };
   }
 
@@ -162,14 +179,18 @@ export class CompetitionController {
   async archiveChallenge(
     @Param('id') id: string,
     @Body() dto: ArchiveChallengeDto,
+    @CurrentUser('sub') actorId: string,
   ) {
-    const data = await this.service.archiveChallenge(id, dto);
+    const data = await this.service.archiveChallenge(id, dto, actorId);
     return { success: true, data };
   }
 
   @Delete('challenges/:id')
-  async deleteChallenge(@Param('id') id: string) {
-    const data = await this.service.deleteChallenge(id);
+  async deleteChallenge(
+    @Param('id') id: string,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.deleteChallenge(id, actorId);
     return { success: true, data };
   }
 
@@ -211,26 +232,39 @@ export class CompetitionController {
 
   @Post('badges')
   @HttpCode(HttpStatus.CREATED)
-  async createBadge(@Body() dto: CreateBadgeDto) {
-    const data = await this.service.createBadge(dto);
+  async createBadge(
+    @Body() dto: CreateBadgeDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.createBadge(dto, actorId);
     return { success: true, data };
   }
 
   @Patch('badges/:id')
-  async patchBadge(@Param('id') id: string, @Body() dto: PatchBadgeDto) {
-    const data = await this.service.patchBadge(id, dto);
+  async patchBadge(
+    @Param('id') id: string,
+    @Body() dto: PatchBadgeDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.patchBadge(id, dto, actorId);
     return { success: true, data };
   }
 
   @Delete('badges/:id')
-  async deleteBadge(@Param('id') id: string) {
-    const data = await this.service.deleteBadge(id);
+  async deleteBadge(
+    @Param('id') id: string,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.deleteBadge(id, actorId);
     return { success: true, data };
   }
 
   @Get('badges/:id/earners')
-  async getBadgeEarners(@Param('id') id: string) {
-    const data = await this.service.getBadgeEarners(id);
+  async getBadgeEarners(
+    @Param('id') id: string,
+    @Query('month') month?: string,
+  ) {
+    const data = await this.service.getBadgeEarners(id, month);
     return { success: true, data };
   }
 
@@ -248,14 +282,20 @@ export class CompetitionController {
 
   @Post('achievements')
   @HttpCode(HttpStatus.CREATED)
-  async createAchievement(@Body() dto: CreateAchievementDto) {
-    const data = await this.service.createAchievement(dto);
+  async createAchievement(
+    @Body() dto: CreateAchievementDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.createAchievement(dto, actorId);
     return { success: true, data };
   }
 
   @Delete('achievements/:id')
-  async deleteAchievement(@Param('id') id: string) {
-    const data = await this.service.deleteAchievement(id);
+  async deleteAchievement(
+    @Param('id') id: string,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.deleteAchievement(id, actorId);
     return { success: true, data };
   }
 
@@ -272,8 +312,11 @@ export class CompetitionController {
 
   @Post('milestones')
   @HttpCode(HttpStatus.CREATED)
-  async createMilestone(@Body() dto: CreateMilestoneDto) {
-    const data = await this.service.createMilestone(dto);
+  async createMilestone(
+    @Body() dto: CreateMilestoneDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.createMilestone(dto, actorId);
     return { success: true, data };
   }
 
@@ -281,14 +324,18 @@ export class CompetitionController {
   async patchMilestone(
     @Param('id') id: string,
     @Body() dto: PatchMilestoneDto,
+    @CurrentUser('sub') actorId: string,
   ) {
-    const data = await this.service.patchMilestone(id, dto);
+    const data = await this.service.patchMilestone(id, dto, actorId);
     return { success: true, data };
   }
 
   @Delete('milestones/:id')
-  async deleteMilestone(@Param('id') id: string) {
-    const data = await this.service.deleteMilestone(id);
+  async deleteMilestone(
+    @Param('id') id: string,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.deleteMilestone(id, actorId);
     return { success: true, data };
   }
 
@@ -338,9 +385,16 @@ export class CompetitionController {
 
   @Post('winners/finalize')
   @HttpCode(HttpStatus.CREATED)
-  async finalizeWinners(@Body() dto: FinalizeWinnerDto) {
-    const data = await this.service.finalizeWinners(dto.month);
+  async finalizeWinners(
+    @Body() dto: FinalizeWinnerDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    const data = await this.service.finalizeWinners(dto.month, actorId);
+    await this.awards.awardMonthlyWinners(
+      dto.month,
+      data.team,
+      data.individual,
+    );
     return { success: true, data };
   }
 }
-

@@ -76,7 +76,6 @@ export const ModelName = {
   TaskComment: 'TaskComment',
   UserActivity: 'UserActivity',
   Design: 'Design',
-  CompetitionCategory: 'CompetitionCategory',
   CompetitionTeam: 'CompetitionTeam',
   CompetitionScoringRules: 'CompetitionScoringRules',
   CompetitionChallenge: 'CompetitionChallenge',
@@ -380,6 +379,7 @@ export const LeadScalarFieldEnum = {
   qualification: 'qualification',
   proposedService: 'proposedService',
   convertedAt: 'convertedAt',
+  dealValue: 'dealValue',
   lastActivityAt: 'lastActivityAt',
   addedById: 'addedById',
   assignedToId: 'assignedToId',
@@ -441,6 +441,7 @@ export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof
 
 export const MilestoneScalarFieldEnum = {
   id: 'id',
+  number: 'number',
   name: 'name',
   description: 'description',
   dueDate: 'dueDate',
@@ -454,6 +455,7 @@ export type MilestoneScalarFieldEnum = (typeof MilestoneScalarFieldEnum)[keyof t
 
 export const TaskScalarFieldEnum = {
   id: 'id',
+  number: 'number',
   title: 'title',
   description: 'description',
   descriptionFormat: 'descriptionFormat',
@@ -461,6 +463,7 @@ export const TaskScalarFieldEnum = {
   deadline: 'deadline',
   priority: 'priority',
   status: 'status',
+  completedAt: 'completedAt',
   attachment: 'attachment',
   parentId: 'parentId',
   milestoneId: 'milestoneId',
@@ -525,19 +528,10 @@ export const DesignScalarFieldEnum = {
 export type DesignScalarFieldEnum = (typeof DesignScalarFieldEnum)[keyof typeof DesignScalarFieldEnum]
 
 
-export const CompetitionCategoryScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  createdAt: 'createdAt'
-} as const
-
-export type CompetitionCategoryScalarFieldEnum = (typeof CompetitionCategoryScalarFieldEnum)[keyof typeof CompetitionCategoryScalarFieldEnum]
-
-
 export const CompetitionTeamScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  category: 'category',
+  departmentId: 'departmentId',
   description: 'description',
   leaderId: 'leaderId',
   memberIds: 'memberIds',
@@ -559,6 +553,7 @@ export const CompetitionScoringRulesScalarFieldEnum = {
   contribution: 'contribution',
   target: 'target',
   win: 'win',
+  updatedById: 'updatedById',
   updatedAt: 'updatedAt'
 } as const
 
@@ -578,7 +573,11 @@ export const CompetitionChallengeScalarFieldEnum = {
   rules: 'rules',
   archived: 'archived',
   active: 'active',
+  winnerTeamId: 'winnerTeamId',
+  completedAt: 'completedAt',
   reward: 'reward',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -612,6 +611,8 @@ export const CompetitionBadgeScalarFieldEnum = {
   icon: 'icon',
   metric: 'metric',
   target: 'target',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -626,6 +627,9 @@ export const CompetitionAchievementScalarFieldEnum = {
   date: 'date',
   description: 'description',
   badgeId: 'badgeId',
+  kind: 'kind',
+  period: 'period',
+  awardKey: 'awardKey',
   createdAt: 'createdAt'
 } as const
 
@@ -640,7 +644,10 @@ export const CompetitionMilestoneScalarFieldEnum = {
   target: 'target',
   start: 'start',
   end: 'end',
+  completedAt: 'completedAt',
   active: 'active',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

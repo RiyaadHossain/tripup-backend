@@ -31,6 +31,9 @@ export type CompetitionAchievementMinAggregateOutputType = {
   date: string | null
   description: string | null
   badgeId: string | null
+  kind: string | null
+  period: string | null
+  awardKey: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +44,9 @@ export type CompetitionAchievementMaxAggregateOutputType = {
   date: string | null
   description: string | null
   badgeId: string | null
+  kind: string | null
+  period: string | null
+  awardKey: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +57,9 @@ export type CompetitionAchievementCountAggregateOutputType = {
   date: number
   description: number
   badgeId: number
+  kind: number
+  period: number
+  awardKey: number
   createdAt: number
   _all: number
 }
@@ -63,6 +72,9 @@ export type CompetitionAchievementMinAggregateInputType = {
   date?: true
   description?: true
   badgeId?: true
+  kind?: true
+  period?: true
+  awardKey?: true
   createdAt?: true
 }
 
@@ -73,6 +85,9 @@ export type CompetitionAchievementMaxAggregateInputType = {
   date?: true
   description?: true
   badgeId?: true
+  kind?: true
+  period?: true
+  awardKey?: true
   createdAt?: true
 }
 
@@ -83,6 +98,9 @@ export type CompetitionAchievementCountAggregateInputType = {
   date?: true
   description?: true
   badgeId?: true
+  kind?: true
+  period?: true
+  awardKey?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +184,9 @@ export type CompetitionAchievementGroupByOutputType = {
   date: string
   description: string | null
   badgeId: string | null
+  kind: string
+  period: string | null
+  awardKey: string | null
   createdAt: Date
   _count: CompetitionAchievementCountAggregateOutputType | null
   _min: CompetitionAchievementMinAggregateOutputType | null
@@ -197,6 +218,9 @@ export type CompetitionAchievementWhereInput = {
   date?: Prisma.StringFilter<"CompetitionAchievement"> | string
   description?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
   badgeId?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
+  kind?: Prisma.StringFilter<"CompetitionAchievement"> | string
+  period?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
+  awardKey?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionAchievement"> | Date | string
 }
 
@@ -207,11 +231,15 @@ export type CompetitionAchievementOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   badgeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  period?: Prisma.SortOrderInput | Prisma.SortOrder
+  awardKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type CompetitionAchievementWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  awardKey?: string
   AND?: Prisma.CompetitionAchievementWhereInput | Prisma.CompetitionAchievementWhereInput[]
   OR?: Prisma.CompetitionAchievementWhereInput[]
   NOT?: Prisma.CompetitionAchievementWhereInput | Prisma.CompetitionAchievementWhereInput[]
@@ -220,8 +248,10 @@ export type CompetitionAchievementWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.StringFilter<"CompetitionAchievement"> | string
   description?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
   badgeId?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
+  kind?: Prisma.StringFilter<"CompetitionAchievement"> | string
+  period?: Prisma.StringNullableFilter<"CompetitionAchievement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionAchievement"> | Date | string
-}, "id">
+}, "id" | "awardKey">
 
 export type CompetitionAchievementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -230,6 +260,9 @@ export type CompetitionAchievementOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   badgeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  period?: Prisma.SortOrderInput | Prisma.SortOrder
+  awardKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CompetitionAchievementCountOrderByAggregateInput
   _max?: Prisma.CompetitionAchievementMaxOrderByAggregateInput
@@ -246,6 +279,9 @@ export type CompetitionAchievementScalarWhereWithAggregatesInput = {
   date?: Prisma.StringWithAggregatesFilter<"CompetitionAchievement"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"CompetitionAchievement"> | string | null
   badgeId?: Prisma.StringNullableWithAggregatesFilter<"CompetitionAchievement"> | string | null
+  kind?: Prisma.StringWithAggregatesFilter<"CompetitionAchievement"> | string
+  period?: Prisma.StringNullableWithAggregatesFilter<"CompetitionAchievement"> | string | null
+  awardKey?: Prisma.StringNullableWithAggregatesFilter<"CompetitionAchievement"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionAchievement"> | Date | string
 }
 
@@ -256,6 +292,9 @@ export type CompetitionAchievementCreateInput = {
   date: string
   description?: string | null
   badgeId?: string | null
+  kind?: string
+  period?: string | null
+  awardKey?: string | null
   createdAt?: Date | string
 }
 
@@ -266,6 +305,9 @@ export type CompetitionAchievementUncheckedCreateInput = {
   date: string
   description?: string | null
   badgeId?: string | null
+  kind?: string
+  period?: string | null
+  awardKey?: string | null
   createdAt?: Date | string
 }
 
@@ -276,6 +318,9 @@ export type CompetitionAchievementUpdateInput = {
   date?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   badgeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -286,6 +331,9 @@ export type CompetitionAchievementUncheckedUpdateInput = {
   date?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   badgeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +344,9 @@ export type CompetitionAchievementCreateManyInput = {
   date: string
   description?: string | null
   badgeId?: string | null
+  kind?: string
+  period?: string | null
+  awardKey?: string | null
   createdAt?: Date | string
 }
 
@@ -306,6 +357,9 @@ export type CompetitionAchievementUpdateManyMutationInput = {
   date?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   badgeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +370,9 @@ export type CompetitionAchievementUncheckedUpdateManyInput = {
   date?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   badgeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -326,6 +383,9 @@ export type CompetitionAchievementCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   badgeId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  awardKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +396,9 @@ export type CompetitionAchievementMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   badgeId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  awardKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -346,6 +409,9 @@ export type CompetitionAchievementMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   badgeId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  period?: Prisma.SortOrder
+  awardKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -358,6 +424,9 @@ export type CompetitionAchievementSelect<ExtArgs extends runtime.Types.Extension
   date?: boolean
   description?: boolean
   badgeId?: boolean
+  kind?: boolean
+  period?: boolean
+  awardKey?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["competitionAchievement"]>
 
@@ -368,6 +437,9 @@ export type CompetitionAchievementSelectCreateManyAndReturn<ExtArgs extends runt
   date?: boolean
   description?: boolean
   badgeId?: boolean
+  kind?: boolean
+  period?: boolean
+  awardKey?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["competitionAchievement"]>
 
@@ -378,6 +450,9 @@ export type CompetitionAchievementSelectUpdateManyAndReturn<ExtArgs extends runt
   date?: boolean
   description?: boolean
   badgeId?: boolean
+  kind?: boolean
+  period?: boolean
+  awardKey?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["competitionAchievement"]>
 
@@ -388,10 +463,13 @@ export type CompetitionAchievementSelectScalar = {
   date?: boolean
   description?: boolean
   badgeId?: boolean
+  kind?: boolean
+  period?: boolean
+  awardKey?: boolean
   createdAt?: boolean
 }
 
-export type CompetitionAchievementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "recipientId" | "date" | "description" | "badgeId" | "createdAt", ExtArgs["result"]["competitionAchievement"]>
+export type CompetitionAchievementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "recipientId" | "date" | "description" | "badgeId" | "kind" | "period" | "awardKey" | "createdAt", ExtArgs["result"]["competitionAchievement"]>
 
 export type $CompetitionAchievementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionAchievement"
@@ -403,6 +481,18 @@ export type $CompetitionAchievementPayload<ExtArgs extends runtime.Types.Extensi
     date: string
     description: string | null
     badgeId: string | null
+    /**
+     * badge | milestone | challenge | winner | manual
+     */
+    kind: string
+    /**
+     * Month (YYYY-MM) or range the award is for.
+     */
+    period: string | null
+    /**
+     * Stops automatic awards being given twice, e.g. "badge:<id>:<user>:2026-12".
+     */
+    awardKey: string | null
     createdAt: Date
   }, ExtArgs["result"]["competitionAchievement"]>
   composites: {}
@@ -833,6 +923,9 @@ export interface CompetitionAchievementFieldRefs {
   readonly date: Prisma.FieldRef<"CompetitionAchievement", 'String'>
   readonly description: Prisma.FieldRef<"CompetitionAchievement", 'String'>
   readonly badgeId: Prisma.FieldRef<"CompetitionAchievement", 'String'>
+  readonly kind: Prisma.FieldRef<"CompetitionAchievement", 'String'>
+  readonly period: Prisma.FieldRef<"CompetitionAchievement", 'String'>
+  readonly awardKey: Prisma.FieldRef<"CompetitionAchievement", 'String'>
   readonly createdAt: Prisma.FieldRef<"CompetitionAchievement", 'DateTime'>
 }
     

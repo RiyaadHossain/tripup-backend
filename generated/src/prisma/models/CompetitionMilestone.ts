@@ -42,7 +42,10 @@ export type CompetitionMilestoneMinAggregateOutputType = {
   target: number | null
   start: string | null
   end: string | null
+  completedAt: Date | null
   active: boolean | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,7 +58,10 @@ export type CompetitionMilestoneMaxAggregateOutputType = {
   target: number | null
   start: string | null
   end: string | null
+  completedAt: Date | null
   active: boolean | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,7 +74,10 @@ export type CompetitionMilestoneCountAggregateOutputType = {
   target: number
   start: number
   end: number
+  completedAt: number
   active: number
+  createdById: number
+  updatedById: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -91,7 +100,10 @@ export type CompetitionMilestoneMinAggregateInputType = {
   target?: true
   start?: true
   end?: true
+  completedAt?: true
   active?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,7 +116,10 @@ export type CompetitionMilestoneMaxAggregateInputType = {
   target?: true
   start?: true
   end?: true
+  completedAt?: true
   active?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,7 +132,10 @@ export type CompetitionMilestoneCountAggregateInputType = {
   target?: true
   start?: true
   end?: true
+  completedAt?: true
   active?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -217,7 +235,10 @@ export type CompetitionMilestoneGroupByOutputType = {
   target: number
   start: string
   end: string
+  completedAt: Date | null
   active: boolean
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date
   updatedAt: Date
   _count: CompetitionMilestoneCountAggregateOutputType | null
@@ -253,7 +274,10 @@ export type CompetitionMilestoneWhereInput = {
   target?: Prisma.FloatFilter<"CompetitionMilestone"> | number
   start?: Prisma.StringFilter<"CompetitionMilestone"> | string
   end?: Prisma.StringFilter<"CompetitionMilestone"> | string
+  completedAt?: Prisma.DateTimeNullableFilter<"CompetitionMilestone"> | Date | string | null
   active?: Prisma.BoolFilter<"CompetitionMilestone"> | boolean
+  createdById?: Prisma.StringNullableFilter<"CompetitionMilestone"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionMilestone"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionMilestone"> | Date | string
 }
@@ -266,7 +290,10 @@ export type CompetitionMilestoneOrderByWithRelationInput = {
   target?: Prisma.SortOrder
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -282,7 +309,10 @@ export type CompetitionMilestoneWhereUniqueInput = Prisma.AtLeast<{
   target?: Prisma.FloatFilter<"CompetitionMilestone"> | number
   start?: Prisma.StringFilter<"CompetitionMilestone"> | string
   end?: Prisma.StringFilter<"CompetitionMilestone"> | string
+  completedAt?: Prisma.DateTimeNullableFilter<"CompetitionMilestone"> | Date | string | null
   active?: Prisma.BoolFilter<"CompetitionMilestone"> | boolean
+  createdById?: Prisma.StringNullableFilter<"CompetitionMilestone"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionMilestone"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionMilestone"> | Date | string
 }, "id">
@@ -295,7 +325,10 @@ export type CompetitionMilestoneOrderByWithAggregationInput = {
   target?: Prisma.SortOrder
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompetitionMilestoneCountOrderByAggregateInput
@@ -316,7 +349,10 @@ export type CompetitionMilestoneScalarWhereWithAggregatesInput = {
   target?: Prisma.FloatWithAggregatesFilter<"CompetitionMilestone"> | number
   start?: Prisma.StringWithAggregatesFilter<"CompetitionMilestone"> | string
   end?: Prisma.StringWithAggregatesFilter<"CompetitionMilestone"> | string
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CompetitionMilestone"> | Date | string | null
   active?: Prisma.BoolWithAggregatesFilter<"CompetitionMilestone"> | boolean
+  createdById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionMilestone"> | string | null
+  updatedById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionMilestone"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionMilestone"> | Date | string
 }
@@ -329,7 +365,10 @@ export type CompetitionMilestoneCreateInput = {
   target: number
   start: string
   end: string
+  completedAt?: Date | string | null
   active?: boolean
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -342,7 +381,10 @@ export type CompetitionMilestoneUncheckedCreateInput = {
   target: number
   start: string
   end: string
+  completedAt?: Date | string | null
   active?: boolean
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -355,7 +397,10 @@ export type CompetitionMilestoneUpdateInput = {
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   start?: Prisma.StringFieldUpdateOperationsInput | string
   end?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -368,7 +413,10 @@ export type CompetitionMilestoneUncheckedUpdateInput = {
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   start?: Prisma.StringFieldUpdateOperationsInput | string
   end?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,7 +429,10 @@ export type CompetitionMilestoneCreateManyInput = {
   target: number
   start: string
   end: string
+  completedAt?: Date | string | null
   active?: boolean
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -394,7 +445,10 @@ export type CompetitionMilestoneUpdateManyMutationInput = {
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   start?: Prisma.StringFieldUpdateOperationsInput | string
   end?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -407,7 +461,10 @@ export type CompetitionMilestoneUncheckedUpdateManyInput = {
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   start?: Prisma.StringFieldUpdateOperationsInput | string
   end?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -420,7 +477,10 @@ export type CompetitionMilestoneCountOrderByAggregateInput = {
   target?: Prisma.SortOrder
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -437,7 +497,10 @@ export type CompetitionMilestoneMaxOrderByAggregateInput = {
   target?: Prisma.SortOrder
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -450,7 +513,10 @@ export type CompetitionMilestoneMinOrderByAggregateInput = {
   target?: Prisma.SortOrder
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -469,7 +535,10 @@ export type CompetitionMilestoneSelect<ExtArgs extends runtime.Types.Extensions.
   target?: boolean
   start?: boolean
   end?: boolean
+  completedAt?: boolean
   active?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionMilestone"]>
@@ -482,7 +551,10 @@ export type CompetitionMilestoneSelectCreateManyAndReturn<ExtArgs extends runtim
   target?: boolean
   start?: boolean
   end?: boolean
+  completedAt?: boolean
   active?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionMilestone"]>
@@ -495,7 +567,10 @@ export type CompetitionMilestoneSelectUpdateManyAndReturn<ExtArgs extends runtim
   target?: boolean
   start?: boolean
   end?: boolean
+  completedAt?: boolean
   active?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionMilestone"]>
@@ -508,12 +583,15 @@ export type CompetitionMilestoneSelectScalar = {
   target?: boolean
   start?: boolean
   end?: boolean
+  completedAt?: boolean
   active?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompetitionMilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "metric" | "target" | "start" | "end" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionMilestone"]>
+export type CompetitionMilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "metric" | "target" | "start" | "end" | "completedAt" | "active" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionMilestone"]>
 
 export type $CompetitionMilestonePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionMilestone"
@@ -526,7 +604,16 @@ export type $CompetitionMilestonePayload<ExtArgs extends runtime.Types.Extension
     target: number
     start: string
     end: string
+    /**
+     * When the organization first reached the target.
+     */
+    completedAt: Date | null
     active: boolean
+    /**
+     * Who created / last changed it (user ids; names resolved when read).
+     */
+    createdById: string | null
+    updatedById: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["competitionMilestone"]>
@@ -959,7 +1046,10 @@ export interface CompetitionMilestoneFieldRefs {
   readonly target: Prisma.FieldRef<"CompetitionMilestone", 'Float'>
   readonly start: Prisma.FieldRef<"CompetitionMilestone", 'String'>
   readonly end: Prisma.FieldRef<"CompetitionMilestone", 'String'>
+  readonly completedAt: Prisma.FieldRef<"CompetitionMilestone", 'DateTime'>
   readonly active: Prisma.FieldRef<"CompetitionMilestone", 'Boolean'>
+  readonly createdById: Prisma.FieldRef<"CompetitionMilestone", 'String'>
+  readonly updatedById: Prisma.FieldRef<"CompetitionMilestone", 'String'>
   readonly createdAt: Prisma.FieldRef<"CompetitionMilestone", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CompetitionMilestone", 'DateTime'>
 }

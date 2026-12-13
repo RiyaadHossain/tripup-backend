@@ -485,6 +485,8 @@ model Lead {
   qualification          Int?
   proposedService        String?
   convertedAt            DateTime?
+  /// Deal value in BDT when converted ("conversion amount" in Team Competition).
+  dealValue              Float?
   lastActivityAt         DateTime?     @default(now())
 
   // Creator & Assignment
@@ -584,7 +586,8 @@ model Department {
   name        String  @unique
   description String?
 
-  tasks Task[]
+  tasks            Task[]
+  competitionTeams CompetitionTeam[]
 
   addedById String?
   addedBy   User?   @relation("AddedDepartment", fields: [addedById], references: [id])
@@ -597,6 +600,8 @@ model Department {
 
 model Milestone {
   id          String    @id @default(uuid())
+  /// Sequential number behind the human-readable code, e.g. 7 → "MS-7".
+  number      Int       @unique @default(autoincrement())
   name        String
   description String?
   dueDate     DateTime?
@@ -614,6 +619,8 @@ model Milestone {
 
 model Task {
   id                String       @id @default(uuid())
+  /// Sequential number behind the human-readable code, e.g. 42 → "TASK-42".
+  number            Int          @unique @default(autoincrement())
   title             String
   description       String?
   descriptionFormat String       @default("plain")
@@ -621,6 +628,8 @@ model Task {
   deadline          DateTime?
   priority          TaskPriority @default(MEDIUM)
   status            TaskStatus   @default(TO_DO)
+  /// Set when the task moves into DONE; cleared when it leaves DONE.
+  completedAt       DateTime?
   attachment        Json?        // { url, name, size, mimeType }
 
   // Self-referencing for child/sub-tasks
@@ -649,6 +658,7 @@ model Task {
   @@index([departmentId])
   @@index([parentId])
   @@index([deadline])
+  @@index([completedAt])
 }
 
 /// Join table: many-to-many between Task and User (assignees)
@@ -734,18 +744,12 @@ model Design {
 // Competition Module Models
 // ---------------------------------------------------------------------------
 
-model CompetitionCategory {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-
-  @@map("competition_categories")
-}
-
 model CompetitionTeam {
   id          String   @id @default(uuid())
   name        String   @unique
-  category    String
+  /// The department the team belongs to (same list tasks use).
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   description String?
   leaderId    String
   memberIds   String[]
@@ -756,7 +760,7 @@ model CompetitionTeam {
   updatedAt   DateTime @updatedAt
 
   @@index([active])
-  @@index([category])
+  @@index([departmentId])
   @@map("competition_teams")
 }
 
@@ -768,6 +772,8 @@ model CompetitionScoringRules {
   contribution Float    @default(20)
   target       Float    @default(100)
   win          Float    @default(200)
+  /// Who last changed the scoring rules.
+  updatedById  String?
   updatedAt    DateTime @updatedAt
 
   @@map("competition_scoring_rules")
@@ -786,7 +792,13 @@ model CompetitionChallenge {
   rules       Json
   archived    Boolean  @default(false)
   active      Boolean  @default(true)
+  /// Set when the challenge has ended and its winner was awarded.
+  winnerTeamId String?
+  completedAt  DateTime?
   reward      String   @default("")
+  /// Who created / last changed it (user ids; names resolved when read).
+  createdById String?
+  updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -823,6 +835,9 @@ model CompetitionBadge {
   icon        String
   metric      String
   target      Float
+  /// Who created / last changed it (user ids; names resolved when read).
+  createdById String?
+  updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -836,6 +851,12 @@ model CompetitionAchievement {
   date        String
   description String?
   badgeId     String?
+  /// badge | milestone | challenge | winner | manual
+  kind        String   @default("manual")
+  /// Month (YYYY-MM) or range the award is for.
+  period      String?
+  /// Stops automatic awards being given twice, e.g. "badge:<id>:<user>:2026-12".
+  awardKey    String?  @unique
   createdAt   DateTime @default(now())
 
   @@index([recipientId])
@@ -851,7 +872,12 @@ model CompetitionMilestone {
   target      Float
   start       String
   end         String
+  /// When the organization first reached the target.
+  completedAt DateTime?
   active      Boolean  @default(true)
+  /// Who created / last changed it (user ids; names resolved when read).
+  createdById String?
+  updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -878,12 +904,14 @@ enum NotificationType {
   TASK_UPDATED
   TASK_STATUS_CHANGED
   TASK_DELETED
+  TASK_COMMENTED
   LEAD_ASSIGNED
   LEAD_CREATED
   LEAD_UPDATED
   LEAD_STATUS_CHANGED
   LEAD_DELETED
   MONTHLY_REPORT
+  ACHIEVEMENT_EARNED
   SYSTEM_ANNOUNCEMENT
   GENERAL
 }

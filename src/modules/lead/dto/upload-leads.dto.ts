@@ -8,7 +8,11 @@ import {
   Min,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
-import { LeadStatus, LeadPriority, LeadSource } from 'generated/src/prisma/client';
+import {
+  LeadStatus,
+  LeadPriority,
+  LeadSource,
+} from 'generated/src/prisma/client';
 
 export class UploadLeadsDto {
   @IsOptional()

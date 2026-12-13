@@ -54,4 +54,3 @@ export class UpsertPerformanceDto {
   @Min(0)
   tasks?: number;
 }
-

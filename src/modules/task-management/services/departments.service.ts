@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { UserActivityService } from 'src/modules/user-activity/user-activity.service';
 import { DepartmentRepository } from '../repositories/department.repository';
 import { CreateDepartmentDto } from '../dto/create-department.dto';
@@ -31,6 +35,7 @@ export class DepartmentsService {
     return departments.map(({ _count, ...department }) => ({
       ...department,
       tasksCount: _count.tasks,
+      teamsCount: _count.competitionTeams,
     }));
   }
 
@@ -60,6 +65,14 @@ export class DepartmentsService {
   async remove(id: string, userId?: string) {
     const existing = await this.repository.findById(id);
     if (!existing) throw new NotFoundException('Department not found');
+
+    // Teams must belong to a department, so one in use cannot be removed.
+    const teams = await this.repository.countTeams(id);
+    if (teams > 0) {
+      throw new ConflictException(
+        `This department has ${teams} team${teams === 1 ? '' : 's'}. Move them to another department first.`,
+      );
+    }
 
     this.activityService.log('DELETE', 'departments', userId, {
       id: existing.id,

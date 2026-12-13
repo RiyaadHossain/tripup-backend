@@ -52,6 +52,7 @@ export type CompetitionScoringRulesMinAggregateOutputType = {
   contribution: number | null
   target: number | null
   win: number | null
+  updatedById: string | null
   updatedAt: Date | null
 }
 
@@ -63,6 +64,7 @@ export type CompetitionScoringRulesMaxAggregateOutputType = {
   contribution: number | null
   target: number | null
   win: number | null
+  updatedById: string | null
   updatedAt: Date | null
 }
 
@@ -74,6 +76,7 @@ export type CompetitionScoringRulesCountAggregateOutputType = {
   contribution: number
   target: number
   win: number
+  updatedById: number
   updatedAt: number
   _all: number
 }
@@ -105,6 +108,7 @@ export type CompetitionScoringRulesMinAggregateInputType = {
   contribution?: true
   target?: true
   win?: true
+  updatedById?: true
   updatedAt?: true
 }
 
@@ -116,6 +120,7 @@ export type CompetitionScoringRulesMaxAggregateInputType = {
   contribution?: true
   target?: true
   win?: true
+  updatedById?: true
   updatedAt?: true
 }
 
@@ -127,6 +132,7 @@ export type CompetitionScoringRulesCountAggregateInputType = {
   contribution?: true
   target?: true
   win?: true
+  updatedById?: true
   updatedAt?: true
   _all?: true
 }
@@ -225,6 +231,7 @@ export type CompetitionScoringRulesGroupByOutputType = {
   contribution: number
   target: number
   win: number
+  updatedById: string | null
   updatedAt: Date
   _count: CompetitionScoringRulesCountAggregateOutputType | null
   _avg: CompetitionScoringRulesAvgAggregateOutputType | null
@@ -259,6 +266,7 @@ export type CompetitionScoringRulesWhereInput = {
   contribution?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
   target?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
   win?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
+  updatedById?: Prisma.StringNullableFilter<"CompetitionScoringRules"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"CompetitionScoringRules"> | Date | string
 }
 
@@ -270,6 +278,7 @@ export type CompetitionScoringRulesOrderByWithRelationInput = {
   contribution?: Prisma.SortOrder
   target?: Prisma.SortOrder
   win?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -284,6 +293,7 @@ export type CompetitionScoringRulesWhereUniqueInput = Prisma.AtLeast<{
   contribution?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
   target?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
   win?: Prisma.FloatFilter<"CompetitionScoringRules"> | number
+  updatedById?: Prisma.StringNullableFilter<"CompetitionScoringRules"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"CompetitionScoringRules"> | Date | string
 }, "id">
 
@@ -295,6 +305,7 @@ export type CompetitionScoringRulesOrderByWithAggregationInput = {
   contribution?: Prisma.SortOrder
   target?: Prisma.SortOrder
   win?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompetitionScoringRulesCountOrderByAggregateInput
   _avg?: Prisma.CompetitionScoringRulesAvgOrderByAggregateInput
@@ -314,6 +325,7 @@ export type CompetitionScoringRulesScalarWhereWithAggregatesInput = {
   contribution?: Prisma.FloatWithAggregatesFilter<"CompetitionScoringRules"> | number
   target?: Prisma.FloatWithAggregatesFilter<"CompetitionScoringRules"> | number
   win?: Prisma.FloatWithAggregatesFilter<"CompetitionScoringRules"> | number
+  updatedById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionScoringRules"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionScoringRules"> | Date | string
 }
 
@@ -325,6 +337,7 @@ export type CompetitionScoringRulesCreateInput = {
   contribution?: number
   target?: number
   win?: number
+  updatedById?: string | null
   updatedAt?: Date | string
 }
 
@@ -336,6 +349,7 @@ export type CompetitionScoringRulesUncheckedCreateInput = {
   contribution?: number
   target?: number
   win?: number
+  updatedById?: string | null
   updatedAt?: Date | string
 }
 
@@ -347,6 +361,7 @@ export type CompetitionScoringRulesUpdateInput = {
   contribution?: Prisma.FloatFieldUpdateOperationsInput | number
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   win?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -358,6 +373,7 @@ export type CompetitionScoringRulesUncheckedUpdateInput = {
   contribution?: Prisma.FloatFieldUpdateOperationsInput | number
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   win?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -369,6 +385,7 @@ export type CompetitionScoringRulesCreateManyInput = {
   contribution?: number
   target?: number
   win?: number
+  updatedById?: string | null
   updatedAt?: Date | string
 }
 
@@ -380,6 +397,7 @@ export type CompetitionScoringRulesUpdateManyMutationInput = {
   contribution?: Prisma.FloatFieldUpdateOperationsInput | number
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   win?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -391,6 +409,7 @@ export type CompetitionScoringRulesUncheckedUpdateManyInput = {
   contribution?: Prisma.FloatFieldUpdateOperationsInput | number
   target?: Prisma.FloatFieldUpdateOperationsInput | number
   win?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -402,6 +421,7 @@ export type CompetitionScoringRulesCountOrderByAggregateInput = {
   contribution?: Prisma.SortOrder
   target?: Prisma.SortOrder
   win?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -422,6 +442,7 @@ export type CompetitionScoringRulesMaxOrderByAggregateInput = {
   contribution?: Prisma.SortOrder
   target?: Prisma.SortOrder
   win?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -433,6 +454,7 @@ export type CompetitionScoringRulesMinOrderByAggregateInput = {
   contribution?: Prisma.SortOrder
   target?: Prisma.SortOrder
   win?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -463,6 +485,7 @@ export type CompetitionScoringRulesSelect<ExtArgs extends runtime.Types.Extensio
   contribution?: boolean
   target?: boolean
   win?: boolean
+  updatedById?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionScoringRules"]>
 
@@ -474,6 +497,7 @@ export type CompetitionScoringRulesSelectCreateManyAndReturn<ExtArgs extends run
   contribution?: boolean
   target?: boolean
   win?: boolean
+  updatedById?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionScoringRules"]>
 
@@ -485,6 +509,7 @@ export type CompetitionScoringRulesSelectUpdateManyAndReturn<ExtArgs extends run
   contribution?: boolean
   target?: boolean
   win?: boolean
+  updatedById?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionScoringRules"]>
 
@@ -496,10 +521,11 @@ export type CompetitionScoringRulesSelectScalar = {
   contribution?: boolean
   target?: boolean
   win?: boolean
+  updatedById?: boolean
   updatedAt?: boolean
 }
 
-export type CompetitionScoringRulesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lead" | "conversion" | "consistency" | "contribution" | "target" | "win" | "updatedAt", ExtArgs["result"]["competitionScoringRules"]>
+export type CompetitionScoringRulesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lead" | "conversion" | "consistency" | "contribution" | "target" | "win" | "updatedById" | "updatedAt", ExtArgs["result"]["competitionScoringRules"]>
 
 export type $CompetitionScoringRulesPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionScoringRules"
@@ -512,6 +538,10 @@ export type $CompetitionScoringRulesPayload<ExtArgs extends runtime.Types.Extens
     contribution: number
     target: number
     win: number
+    /**
+     * Who last changed the scoring rules.
+     */
+    updatedById: string | null
     updatedAt: Date
   }, ExtArgs["result"]["competitionScoringRules"]>
   composites: {}
@@ -943,6 +973,7 @@ export interface CompetitionScoringRulesFieldRefs {
   readonly contribution: Prisma.FieldRef<"CompetitionScoringRules", 'Float'>
   readonly target: Prisma.FieldRef<"CompetitionScoringRules", 'Float'>
   readonly win: Prisma.FieldRef<"CompetitionScoringRules", 'Float'>
+  readonly updatedById: Prisma.FieldRef<"CompetitionScoringRules", 'String'>
   readonly updatedAt: Prisma.FieldRef<"CompetitionScoringRules", 'DateTime'>
 }
     

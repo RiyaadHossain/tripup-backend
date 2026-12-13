@@ -12,6 +12,25 @@ import { PrismaService } from 'src/database/prisma/prisma.service';
 export class CompetitionPermissionGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * The permission a write to a badge, achievement, milestone, scoring-rule
+   * or winners route needs, or null for the general competition permission.
+   */
+  static areaPermission(path: string, method: string): string | null {
+    const action =
+      method === 'POST' ? 'create' : method === 'DELETE' ? 'delete' : 'update';
+    if (/\/competition\/(badges|achievements)(\/|$)/.test(path))
+      return `competition_badges.${action}`;
+    if (/\/competition\/milestones(\/|$)/.test(path))
+      return `competition_milestones.${action}`;
+    if (/\/competition\/teams(\/|$)/.test(path)) return `teams.${action}`;
+    if (/\/competition\/scoring-rules(\/|$)/.test(path))
+      return 'competition_scoring.update';
+    if (/\/competition\/winners\/finalize(\/|$)/.test(path))
+      return 'competition_scoring.create';
+    return null;
+  }
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
@@ -35,6 +54,32 @@ export class CompetitionPermissionGuard implements CanActivate {
     };
 
     const method = request.method.toUpperCase();
+
+    // Badges, milestones and scoring have their own permissions, so being
+    // able to manage teams or challenges does not mean being able to change
+    // them. Reading them only needs competition.read (handled below).
+    if (method !== 'GET') {
+      const area = CompetitionPermissionGuard.areaPermission(
+        String(request.route?.path || request.url),
+        method,
+      );
+      // A team leader without teams.update may still edit their own team
+      // (checked in the PATCH rules below).
+      const leaderMayTry =
+        area === 'teams.update' && !permissions.includes(area);
+      if (area && !leaderMayTry) {
+        // Managing these also needs view access, as in the admin.
+        if (
+          !permissions.includes(area) ||
+          !(hasPerm('view') || hasPerm('read'))
+        ) {
+          throw new ForbiddenException(
+            'You do not have permission to perform this action',
+          );
+        }
+        return true;
+      }
+    }
 
     // 1. GET requests require view/read permission
     if (method === 'GET') {
@@ -78,7 +123,10 @@ export class CompetitionPermissionGuard implements CanActivate {
 
     // 5. PATCH requests
     if (method === 'PATCH') {
-      if (hasPerm('update')) {
+      const isTeamRoute = /\/competition\/teams(\/|$)/.test(
+        String(request.route?.path || request.url),
+      );
+      if (!isTeamRoute && hasPerm('update')) {
         return true;
       }
 
@@ -134,4 +182,3 @@ export class CompetitionPermissionGuard implements CanActivate {
     return true;
   }
 }
-

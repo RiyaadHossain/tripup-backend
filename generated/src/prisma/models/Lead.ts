@@ -29,11 +29,13 @@ export type AggregateLead = {
 export type LeadAvgAggregateOutputType = {
   strength: number | null
   qualification: number | null
+  dealValue: number | null
 }
 
 export type LeadSumAggregateOutputType = {
   strength: number | null
   qualification: number | null
+  dealValue: number | null
 }
 
 export type LeadMinAggregateOutputType = {
@@ -59,6 +61,7 @@ export type LeadMinAggregateOutputType = {
   qualification: number | null
   proposedService: string | null
   convertedAt: Date | null
+  dealValue: number | null
   lastActivityAt: Date | null
   addedById: string | null
   assignedToId: string | null
@@ -89,6 +92,7 @@ export type LeadMaxAggregateOutputType = {
   qualification: number | null
   proposedService: string | null
   convertedAt: Date | null
+  dealValue: number | null
   lastActivityAt: Date | null
   addedById: string | null
   assignedToId: string | null
@@ -119,6 +123,7 @@ export type LeadCountAggregateOutputType = {
   qualification: number
   proposedService: number
   convertedAt: number
+  dealValue: number
   lastActivityAt: number
   addedById: number
   assignedToId: number
@@ -131,11 +136,13 @@ export type LeadCountAggregateOutputType = {
 export type LeadAvgAggregateInputType = {
   strength?: true
   qualification?: true
+  dealValue?: true
 }
 
 export type LeadSumAggregateInputType = {
   strength?: true
   qualification?: true
+  dealValue?: true
 }
 
 export type LeadMinAggregateInputType = {
@@ -161,6 +168,7 @@ export type LeadMinAggregateInputType = {
   qualification?: true
   proposedService?: true
   convertedAt?: true
+  dealValue?: true
   lastActivityAt?: true
   addedById?: true
   assignedToId?: true
@@ -191,6 +199,7 @@ export type LeadMaxAggregateInputType = {
   qualification?: true
   proposedService?: true
   convertedAt?: true
+  dealValue?: true
   lastActivityAt?: true
   addedById?: true
   assignedToId?: true
@@ -221,6 +230,7 @@ export type LeadCountAggregateInputType = {
   qualification?: true
   proposedService?: true
   convertedAt?: true
+  dealValue?: true
   lastActivityAt?: true
   addedById?: true
   assignedToId?: true
@@ -338,6 +348,7 @@ export type LeadGroupByOutputType = {
   qualification: number | null
   proposedService: string | null
   convertedAt: Date | null
+  dealValue: number | null
   lastActivityAt: Date | null
   addedById: string | null
   assignedToId: string | null
@@ -391,6 +402,7 @@ export type LeadWhereInput = {
   qualification?: Prisma.IntNullableFilter<"Lead"> | number | null
   proposedService?: Prisma.StringNullableFilter<"Lead"> | string | null
   convertedAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  dealValue?: Prisma.FloatNullableFilter<"Lead"> | number | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   addedById?: Prisma.StringNullableFilter<"Lead"> | string | null
   assignedToId?: Prisma.StringNullableFilter<"Lead"> | string | null
@@ -424,6 +436,7 @@ export type LeadOrderByWithRelationInput = {
   qualification?: Prisma.SortOrderInput | Prisma.SortOrder
   proposedService?: Prisma.SortOrderInput | Prisma.SortOrder
   convertedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealValue?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
   addedById?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -460,6 +473,7 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   qualification?: Prisma.IntNullableFilter<"Lead"> | number | null
   proposedService?: Prisma.StringNullableFilter<"Lead"> | string | null
   convertedAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  dealValue?: Prisma.FloatNullableFilter<"Lead"> | number | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   addedById?: Prisma.StringNullableFilter<"Lead"> | string | null
   assignedToId?: Prisma.StringNullableFilter<"Lead"> | string | null
@@ -493,6 +507,7 @@ export type LeadOrderByWithAggregationInput = {
   qualification?: Prisma.SortOrderInput | Prisma.SortOrder
   proposedService?: Prisma.SortOrderInput | Prisma.SortOrder
   convertedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealValue?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
   addedById?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -531,6 +546,7 @@ export type LeadScalarWhereWithAggregatesInput = {
   qualification?: Prisma.IntNullableWithAggregatesFilter<"Lead"> | number | null
   proposedService?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   convertedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
+  dealValue?: Prisma.FloatNullableWithAggregatesFilter<"Lead"> | number | null
   lastActivityAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
   addedById?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   assignedToId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
@@ -561,6 +577,7 @@ export type LeadCreateInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -592,6 +609,7 @@ export type LeadUncheckedCreateInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   addedById?: string | null
   assignedToId?: string | null
@@ -623,6 +641,7 @@ export type LeadUpdateInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -654,6 +673,7 @@ export type LeadUncheckedUpdateInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -685,6 +705,7 @@ export type LeadCreateManyInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   addedById?: string | null
   assignedToId?: string | null
@@ -715,6 +736,7 @@ export type LeadUpdateManyMutationInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -743,6 +765,7 @@ export type LeadUncheckedUpdateManyInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -783,6 +806,7 @@ export type LeadCountOrderByAggregateInput = {
   qualification?: Prisma.SortOrder
   proposedService?: Prisma.SortOrder
   convertedAt?: Prisma.SortOrder
+  dealValue?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   addedById?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -793,6 +817,7 @@ export type LeadCountOrderByAggregateInput = {
 export type LeadAvgOrderByAggregateInput = {
   strength?: Prisma.SortOrder
   qualification?: Prisma.SortOrder
+  dealValue?: Prisma.SortOrder
 }
 
 export type LeadMaxOrderByAggregateInput = {
@@ -818,6 +843,7 @@ export type LeadMaxOrderByAggregateInput = {
   qualification?: Prisma.SortOrder
   proposedService?: Prisma.SortOrder
   convertedAt?: Prisma.SortOrder
+  dealValue?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   addedById?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -848,6 +874,7 @@ export type LeadMinOrderByAggregateInput = {
   qualification?: Prisma.SortOrder
   proposedService?: Prisma.SortOrder
   convertedAt?: Prisma.SortOrder
+  dealValue?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   addedById?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -858,6 +885,7 @@ export type LeadMinOrderByAggregateInput = {
 export type LeadSumOrderByAggregateInput = {
   strength?: Prisma.SortOrder
   qualification?: Prisma.SortOrder
+  dealValue?: Prisma.SortOrder
 }
 
 export type LeadScalarRelationFilter = {
@@ -969,6 +997,14 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type LeadCreateNestedOneWithoutActivitiesInput = {
   create?: Prisma.XOR<Prisma.LeadCreateWithoutActivitiesInput, Prisma.LeadUncheckedCreateWithoutActivitiesInput>
   connectOrCreate?: Prisma.LeadCreateOrConnectWithoutActivitiesInput
@@ -1006,6 +1042,7 @@ export type LeadCreateWithoutAddedByInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1036,6 +1073,7 @@ export type LeadUncheckedCreateWithoutAddedByInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   assignedToId?: string | null
   createdAt?: Date | string
@@ -1076,6 +1114,7 @@ export type LeadCreateWithoutAssignedToInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1106,6 +1145,7 @@ export type LeadUncheckedCreateWithoutAssignedToInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   addedById?: string | null
   createdAt?: Date | string
@@ -1165,6 +1205,7 @@ export type LeadScalarWhereInput = {
   qualification?: Prisma.IntNullableFilter<"Lead"> | number | null
   proposedService?: Prisma.StringNullableFilter<"Lead"> | string | null
   convertedAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  dealValue?: Prisma.FloatNullableFilter<"Lead"> | number | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
   addedById?: Prisma.StringNullableFilter<"Lead"> | string | null
   assignedToId?: Prisma.StringNullableFilter<"Lead"> | string | null
@@ -1211,6 +1252,7 @@ export type LeadCreateWithoutActivitiesInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1241,6 +1283,7 @@ export type LeadUncheckedCreateWithoutActivitiesInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   addedById?: string | null
   assignedToId?: string | null
@@ -1287,6 +1330,7 @@ export type LeadUpdateWithoutActivitiesInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1317,6 +1361,7 @@ export type LeadUncheckedUpdateWithoutActivitiesInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1347,6 +1392,7 @@ export type LeadCreateManyAddedByInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   assignedToId?: string | null
   createdAt?: Date | string
@@ -1376,6 +1422,7 @@ export type LeadCreateManyAssignedToInput = {
   qualification?: number | null
   proposedService?: string | null
   convertedAt?: Date | string | null
+  dealValue?: number | null
   lastActivityAt?: Date | string | null
   addedById?: string | null
   createdAt?: Date | string
@@ -1405,6 +1452,7 @@ export type LeadUpdateWithoutAddedByInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1435,6 +1483,7 @@ export type LeadUncheckedUpdateWithoutAddedByInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1465,6 +1514,7 @@ export type LeadUncheckedUpdateManyWithoutAddedByInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1494,6 +1544,7 @@ export type LeadUpdateWithoutAssignedToInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1524,6 +1575,7 @@ export type LeadUncheckedUpdateWithoutAssignedToInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1554,6 +1606,7 @@ export type LeadUncheckedUpdateManyWithoutAssignedToInput = {
   qualification?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   proposedService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   convertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dealValue?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1614,6 +1667,7 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   qualification?: boolean
   proposedService?: boolean
   convertedAt?: boolean
+  dealValue?: boolean
   lastActivityAt?: boolean
   addedById?: boolean
   assignedToId?: boolean
@@ -1648,6 +1702,7 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   qualification?: boolean
   proposedService?: boolean
   convertedAt?: boolean
+  dealValue?: boolean
   lastActivityAt?: boolean
   addedById?: boolean
   assignedToId?: boolean
@@ -1680,6 +1735,7 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   qualification?: boolean
   proposedService?: boolean
   convertedAt?: boolean
+  dealValue?: boolean
   lastActivityAt?: boolean
   addedById?: boolean
   assignedToId?: boolean
@@ -1712,6 +1768,7 @@ export type LeadSelectScalar = {
   qualification?: boolean
   proposedService?: boolean
   convertedAt?: boolean
+  dealValue?: boolean
   lastActivityAt?: boolean
   addedById?: boolean
   assignedToId?: boolean
@@ -1719,7 +1776,7 @@ export type LeadSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessName" | "email" | "phone" | "location" | "status" | "priority" | "source" | "niche" | "facebookLink" | "linkedInLink" | "instagramLink" | "twitterLink" | "website" | "contactPerson" | "notes" | "isPotential" | "recommendedOpportunity" | "strength" | "qualification" | "proposedService" | "convertedAt" | "lastActivityAt" | "addedById" | "assignedToId" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessName" | "email" | "phone" | "location" | "status" | "priority" | "source" | "niche" | "facebookLink" | "linkedInLink" | "instagramLink" | "twitterLink" | "website" | "contactPerson" | "notes" | "isPotential" | "recommendedOpportunity" | "strength" | "qualification" | "proposedService" | "convertedAt" | "dealValue" | "lastActivityAt" | "addedById" | "assignedToId" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   addedBy?: boolean | Prisma.Lead$addedByArgs<ExtArgs>
   assignedTo?: boolean | Prisma.Lead$assignedToArgs<ExtArgs>
@@ -1765,6 +1822,10 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     qualification: number | null
     proposedService: string | null
     convertedAt: Date | null
+    /**
+     * Deal value in BDT when converted ("conversion amount" in Team Competition).
+     */
+    dealValue: number | null
     lastActivityAt: Date | null
     addedById: string | null
     assignedToId: string | null
@@ -2218,6 +2279,7 @@ export interface LeadFieldRefs {
   readonly qualification: Prisma.FieldRef<"Lead", 'Int'>
   readonly proposedService: Prisma.FieldRef<"Lead", 'String'>
   readonly convertedAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly dealValue: Prisma.FieldRef<"Lead", 'Float'>
   readonly lastActivityAt: Prisma.FieldRef<"Lead", 'DateTime'>
   readonly addedById: Prisma.FieldRef<"Lead", 'String'>
   readonly assignedToId: Prisma.FieldRef<"Lead", 'String'>

@@ -21,4 +21,3 @@ export class CreateAchievementDto {
   @IsString()
   badgeId?: string;
 }
-

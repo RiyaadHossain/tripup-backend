@@ -4,4 +4,3 @@ export class ArchiveChallengeDto {
   @IsBoolean()
   archived: boolean;
 }
-

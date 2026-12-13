@@ -30,4 +30,3 @@ export class CreateBadgeDto {
   @Min(0.0001, { message: 'target must be greater than 0' })
   target: number;
 }
-

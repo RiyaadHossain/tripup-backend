@@ -37,7 +37,7 @@ export type CompetitionTeamSumAggregateOutputType = {
 export type CompetitionTeamMinAggregateOutputType = {
   id: string | null
   name: string | null
-  category: string | null
+  departmentId: string | null
   description: string | null
   leaderId: string | null
   icon: string | null
@@ -50,7 +50,7 @@ export type CompetitionTeamMinAggregateOutputType = {
 export type CompetitionTeamMaxAggregateOutputType = {
   id: string | null
   name: string | null
-  category: string | null
+  departmentId: string | null
   description: string | null
   leaderId: string | null
   icon: string | null
@@ -63,7 +63,7 @@ export type CompetitionTeamMaxAggregateOutputType = {
 export type CompetitionTeamCountAggregateOutputType = {
   id: number
   name: number
-  category: number
+  departmentId: number
   description: number
   leaderId: number
   memberIds: number
@@ -87,7 +87,7 @@ export type CompetitionTeamSumAggregateInputType = {
 export type CompetitionTeamMinAggregateInputType = {
   id?: true
   name?: true
-  category?: true
+  departmentId?: true
   description?: true
   leaderId?: true
   icon?: true
@@ -100,7 +100,7 @@ export type CompetitionTeamMinAggregateInputType = {
 export type CompetitionTeamMaxAggregateInputType = {
   id?: true
   name?: true
-  category?: true
+  departmentId?: true
   description?: true
   leaderId?: true
   icon?: true
@@ -113,7 +113,7 @@ export type CompetitionTeamMaxAggregateInputType = {
 export type CompetitionTeamCountAggregateInputType = {
   id?: true
   name?: true
-  category?: true
+  departmentId?: true
   description?: true
   leaderId?: true
   memberIds?: true
@@ -214,7 +214,7 @@ export type CompetitionTeamGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 export type CompetitionTeamGroupByOutputType = {
   id: string
   name: string
-  category: string
+  departmentId: string
   description: string | null
   leaderId: string
   memberIds: string[]
@@ -251,7 +251,7 @@ export type CompetitionTeamWhereInput = {
   NOT?: Prisma.CompetitionTeamWhereInput | Prisma.CompetitionTeamWhereInput[]
   id?: Prisma.StringFilter<"CompetitionTeam"> | string
   name?: Prisma.StringFilter<"CompetitionTeam"> | string
-  category?: Prisma.StringFilter<"CompetitionTeam"> | string
+  departmentId?: Prisma.StringFilter<"CompetitionTeam"> | string
   description?: Prisma.StringNullableFilter<"CompetitionTeam"> | string | null
   leaderId?: Prisma.StringFilter<"CompetitionTeam"> | string
   memberIds?: Prisma.StringNullableListFilter<"CompetitionTeam">
@@ -260,12 +260,13 @@ export type CompetitionTeamWhereInput = {
   annualGoal?: Prisma.FloatNullableFilter<"CompetitionTeam"> | number | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
+  department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
 }
 
 export type CompetitionTeamOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   leaderId?: Prisma.SortOrder
   memberIds?: Prisma.SortOrder
@@ -274,6 +275,7 @@ export type CompetitionTeamOrderByWithRelationInput = {
   annualGoal?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  department?: Prisma.DepartmentOrderByWithRelationInput
 }
 
 export type CompetitionTeamWhereUniqueInput = Prisma.AtLeast<{
@@ -282,7 +284,7 @@ export type CompetitionTeamWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CompetitionTeamWhereInput | Prisma.CompetitionTeamWhereInput[]
   OR?: Prisma.CompetitionTeamWhereInput[]
   NOT?: Prisma.CompetitionTeamWhereInput | Prisma.CompetitionTeamWhereInput[]
-  category?: Prisma.StringFilter<"CompetitionTeam"> | string
+  departmentId?: Prisma.StringFilter<"CompetitionTeam"> | string
   description?: Prisma.StringNullableFilter<"CompetitionTeam"> | string | null
   leaderId?: Prisma.StringFilter<"CompetitionTeam"> | string
   memberIds?: Prisma.StringNullableListFilter<"CompetitionTeam">
@@ -291,12 +293,13 @@ export type CompetitionTeamWhereUniqueInput = Prisma.AtLeast<{
   annualGoal?: Prisma.FloatNullableFilter<"CompetitionTeam"> | number | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
+  department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
 }, "id" | "name">
 
 export type CompetitionTeamOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   leaderId?: Prisma.SortOrder
   memberIds?: Prisma.SortOrder
@@ -318,7 +321,7 @@ export type CompetitionTeamScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CompetitionTeamScalarWhereWithAggregatesInput | Prisma.CompetitionTeamScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CompetitionTeam"> | string
   name?: Prisma.StringWithAggregatesFilter<"CompetitionTeam"> | string
-  category?: Prisma.StringWithAggregatesFilter<"CompetitionTeam"> | string
+  departmentId?: Prisma.StringWithAggregatesFilter<"CompetitionTeam"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"CompetitionTeam"> | string | null
   leaderId?: Prisma.StringWithAggregatesFilter<"CompetitionTeam"> | string
   memberIds?: Prisma.StringNullableListFilter<"CompetitionTeam">
@@ -332,7 +335,6 @@ export type CompetitionTeamScalarWhereWithAggregatesInput = {
 export type CompetitionTeamCreateInput = {
   id?: string
   name: string
-  category: string
   description?: string | null
   leaderId: string
   memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
@@ -341,12 +343,13 @@ export type CompetitionTeamCreateInput = {
   annualGoal?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department: Prisma.DepartmentCreateNestedOneWithoutCompetitionTeamsInput
 }
 
 export type CompetitionTeamUncheckedCreateInput = {
   id?: string
   name: string
-  category: string
+  departmentId: string
   description?: string | null
   leaderId: string
   memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
@@ -360,7 +363,6 @@ export type CompetitionTeamUncheckedCreateInput = {
 export type CompetitionTeamUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaderId?: Prisma.StringFieldUpdateOperationsInput | string
   memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
@@ -369,12 +371,13 @@ export type CompetitionTeamUpdateInput = {
   annualGoal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutCompetitionTeamsNestedInput
 }
 
 export type CompetitionTeamUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaderId?: Prisma.StringFieldUpdateOperationsInput | string
   memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
@@ -388,7 +391,7 @@ export type CompetitionTeamUncheckedUpdateInput = {
 export type CompetitionTeamCreateManyInput = {
   id?: string
   name: string
-  category: string
+  departmentId: string
   description?: string | null
   leaderId: string
   memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
@@ -402,7 +405,6 @@ export type CompetitionTeamCreateManyInput = {
 export type CompetitionTeamUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaderId?: Prisma.StringFieldUpdateOperationsInput | string
   memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
@@ -416,7 +418,7 @@ export type CompetitionTeamUpdateManyMutationInput = {
 export type CompetitionTeamUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaderId?: Prisma.StringFieldUpdateOperationsInput | string
   memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
@@ -427,10 +429,20 @@ export type CompetitionTeamUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type CompetitionTeamListRelationFilter = {
+  every?: Prisma.CompetitionTeamWhereInput
+  some?: Prisma.CompetitionTeamWhereInput
+  none?: Prisma.CompetitionTeamWhereInput
+}
+
+export type CompetitionTeamOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type CompetitionTeamCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   leaderId?: Prisma.SortOrder
   memberIds?: Prisma.SortOrder
@@ -448,7 +460,7 @@ export type CompetitionTeamAvgOrderByAggregateInput = {
 export type CompetitionTeamMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   leaderId?: Prisma.SortOrder
   icon?: Prisma.SortOrder
@@ -461,7 +473,7 @@ export type CompetitionTeamMaxOrderByAggregateInput = {
 export type CompetitionTeamMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   leaderId?: Prisma.SortOrder
   icon?: Prisma.SortOrder
@@ -475,6 +487,48 @@ export type CompetitionTeamSumOrderByAggregateInput = {
   annualGoal?: Prisma.SortOrder
 }
 
+export type CompetitionTeamCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput> | Prisma.CompetitionTeamCreateWithoutDepartmentInput[] | Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput | Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.CompetitionTeamCreateManyDepartmentInputEnvelope
+  connect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+}
+
+export type CompetitionTeamUncheckedCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput> | Prisma.CompetitionTeamCreateWithoutDepartmentInput[] | Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput | Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.CompetitionTeamCreateManyDepartmentInputEnvelope
+  connect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+}
+
+export type CompetitionTeamUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput> | Prisma.CompetitionTeamCreateWithoutDepartmentInput[] | Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput | Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.CompetitionTeamUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.CompetitionTeamUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.CompetitionTeamCreateManyDepartmentInputEnvelope
+  set?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  disconnect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  delete?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  connect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  update?: Prisma.CompetitionTeamUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.CompetitionTeamUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.CompetitionTeamUpdateManyWithWhereWithoutDepartmentInput | Prisma.CompetitionTeamUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.CompetitionTeamScalarWhereInput | Prisma.CompetitionTeamScalarWhereInput[]
+}
+
+export type CompetitionTeamUncheckedUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput> | Prisma.CompetitionTeamCreateWithoutDepartmentInput[] | Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput | Prisma.CompetitionTeamCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.CompetitionTeamUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.CompetitionTeamUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.CompetitionTeamCreateManyDepartmentInputEnvelope
+  set?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  disconnect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  delete?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  connect?: Prisma.CompetitionTeamWhereUniqueInput | Prisma.CompetitionTeamWhereUniqueInput[]
+  update?: Prisma.CompetitionTeamUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.CompetitionTeamUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.CompetitionTeamUpdateManyWithWhereWithoutDepartmentInput | Prisma.CompetitionTeamUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.CompetitionTeamScalarWhereInput | Prisma.CompetitionTeamScalarWhereInput[]
+}
+
 export type CompetitionTeamCreatememberIdsInput = {
   set: string[]
 }
@@ -484,12 +538,125 @@ export type CompetitionTeamUpdatememberIdsInput = {
   push?: string | string[]
 }
 
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type CompetitionTeamCreateWithoutDepartmentInput = {
+  id?: string
+  name: string
+  description?: string | null
+  leaderId: string
+  memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
+  icon: string
+  active?: boolean
+  annualGoal?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CompetitionTeamUncheckedCreateWithoutDepartmentInput = {
+  id?: string
+  name: string
+  description?: string | null
+  leaderId: string
+  memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
+  icon: string
+  active?: boolean
+  annualGoal?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CompetitionTeamCreateOrConnectWithoutDepartmentInput = {
+  where: Prisma.CompetitionTeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput>
+}
+
+export type CompetitionTeamCreateManyDepartmentInputEnvelope = {
+  data: Prisma.CompetitionTeamCreateManyDepartmentInput | Prisma.CompetitionTeamCreateManyDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type CompetitionTeamUpsertWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.CompetitionTeamWhereUniqueInput
+  update: Prisma.XOR<Prisma.CompetitionTeamUpdateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedUpdateWithoutDepartmentInput>
+  create: Prisma.XOR<Prisma.CompetitionTeamCreateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedCreateWithoutDepartmentInput>
+}
+
+export type CompetitionTeamUpdateWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.CompetitionTeamWhereUniqueInput
+  data: Prisma.XOR<Prisma.CompetitionTeamUpdateWithoutDepartmentInput, Prisma.CompetitionTeamUncheckedUpdateWithoutDepartmentInput>
+}
+
+export type CompetitionTeamUpdateManyWithWhereWithoutDepartmentInput = {
+  where: Prisma.CompetitionTeamScalarWhereInput
+  data: Prisma.XOR<Prisma.CompetitionTeamUpdateManyMutationInput, Prisma.CompetitionTeamUncheckedUpdateManyWithoutDepartmentInput>
+}
+
+export type CompetitionTeamScalarWhereInput = {
+  AND?: Prisma.CompetitionTeamScalarWhereInput | Prisma.CompetitionTeamScalarWhereInput[]
+  OR?: Prisma.CompetitionTeamScalarWhereInput[]
+  NOT?: Prisma.CompetitionTeamScalarWhereInput | Prisma.CompetitionTeamScalarWhereInput[]
+  id?: Prisma.StringFilter<"CompetitionTeam"> | string
+  name?: Prisma.StringFilter<"CompetitionTeam"> | string
+  departmentId?: Prisma.StringFilter<"CompetitionTeam"> | string
+  description?: Prisma.StringNullableFilter<"CompetitionTeam"> | string | null
+  leaderId?: Prisma.StringFilter<"CompetitionTeam"> | string
+  memberIds?: Prisma.StringNullableListFilter<"CompetitionTeam">
+  icon?: Prisma.StringFilter<"CompetitionTeam"> | string
+  active?: Prisma.BoolFilter<"CompetitionTeam"> | boolean
+  annualGoal?: Prisma.FloatNullableFilter<"CompetitionTeam"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"CompetitionTeam"> | Date | string
+}
+
+export type CompetitionTeamCreateManyDepartmentInput = {
+  id?: string
+  name: string
+  description?: string | null
+  leaderId: string
+  memberIds?: Prisma.CompetitionTeamCreatememberIdsInput | string[]
+  icon: string
+  active?: boolean
+  annualGoal?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CompetitionTeamUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  annualGoal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CompetitionTeamUncheckedUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  annualGoal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CompetitionTeamUncheckedUpdateManyWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaderId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberIds?: Prisma.CompetitionTeamUpdatememberIdsInput | string[]
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  annualGoal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -497,7 +664,7 @@ export type NullableFloatFieldUpdateOperationsInput = {
 export type CompetitionTeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  category?: boolean
+  departmentId?: boolean
   description?: boolean
   leaderId?: boolean
   memberIds?: boolean
@@ -506,12 +673,13 @@ export type CompetitionTeamSelect<ExtArgs extends runtime.Types.Extensions.Inter
   annualGoal?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["competitionTeam"]>
 
 export type CompetitionTeamSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  category?: boolean
+  departmentId?: boolean
   description?: boolean
   leaderId?: boolean
   memberIds?: boolean
@@ -520,12 +688,13 @@ export type CompetitionTeamSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   annualGoal?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["competitionTeam"]>
 
 export type CompetitionTeamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  category?: boolean
+  departmentId?: boolean
   description?: boolean
   leaderId?: boolean
   memberIds?: boolean
@@ -534,12 +703,13 @@ export type CompetitionTeamSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   annualGoal?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["competitionTeam"]>
 
 export type CompetitionTeamSelectScalar = {
   id?: boolean
   name?: boolean
-  category?: boolean
+  departmentId?: boolean
   description?: boolean
   leaderId?: boolean
   memberIds?: boolean
@@ -550,15 +720,29 @@ export type CompetitionTeamSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CompetitionTeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "category" | "description" | "leaderId" | "memberIds" | "icon" | "active" | "annualGoal" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionTeam"]>
+export type CompetitionTeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "departmentId" | "description" | "leaderId" | "memberIds" | "icon" | "active" | "annualGoal" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionTeam"]>
+export type CompetitionTeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+}
+export type CompetitionTeamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+}
+export type CompetitionTeamIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+}
 
 export type $CompetitionTeamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionTeam"
-  objects: {}
+  objects: {
+    department: Prisma.$DepartmentPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
-    category: string
+    /**
+     * The department the team belongs to (same list tasks use).
+     */
+    departmentId: string
     description: string | null
     leaderId: string
     memberIds: string[]
@@ -961,6 +1145,7 @@ readonly fields: CompetitionTeamFieldRefs;
  */
 export interface Prisma__CompetitionTeamClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  department<T extends Prisma.DepartmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DepartmentDefaultArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -992,7 +1177,7 @@ export interface Prisma__CompetitionTeamClient<T, Null = never, ExtArgs extends 
 export interface CompetitionTeamFieldRefs {
   readonly id: Prisma.FieldRef<"CompetitionTeam", 'String'>
   readonly name: Prisma.FieldRef<"CompetitionTeam", 'String'>
-  readonly category: Prisma.FieldRef<"CompetitionTeam", 'String'>
+  readonly departmentId: Prisma.FieldRef<"CompetitionTeam", 'String'>
   readonly description: Prisma.FieldRef<"CompetitionTeam", 'String'>
   readonly leaderId: Prisma.FieldRef<"CompetitionTeam", 'String'>
   readonly memberIds: Prisma.FieldRef<"CompetitionTeam", 'String[]'>
@@ -1018,6 +1203,10 @@ export type CompetitionTeamFindUniqueArgs<ExtArgs extends runtime.Types.Extensio
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
+  /**
    * Filter, which CompetitionTeam to fetch.
    */
   where: Prisma.CompetitionTeamWhereUniqueInput
@@ -1036,6 +1225,10 @@ export type CompetitionTeamFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.E
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
+  /**
    * Filter, which CompetitionTeam to fetch.
    */
   where: Prisma.CompetitionTeamWhereUniqueInput
@@ -1053,6 +1246,10 @@ export type CompetitionTeamFindFirstArgs<ExtArgs extends runtime.Types.Extension
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
   /**
    * Filter, which CompetitionTeam to fetch.
    */
@@ -1102,6 +1299,10 @@ export type CompetitionTeamFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Ex
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
+  /**
    * Filter, which CompetitionTeam to fetch.
    */
   where?: Prisma.CompetitionTeamWhereInput
@@ -1149,6 +1350,10 @@ export type CompetitionTeamFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
   /**
    * Filter, which CompetitionTeams to fetch.
    */
@@ -1198,6 +1403,10 @@ export type CompetitionTeamCreateArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
+  /**
    * The data needed to create a CompetitionTeam.
    */
   data: Prisma.XOR<Prisma.CompetitionTeamCreateInput, Prisma.CompetitionTeamUncheckedCreateInput>
@@ -1231,6 +1440,10 @@ export type CompetitionTeamCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    */
   data: Prisma.CompetitionTeamCreateManyInput | Prisma.CompetitionTeamCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1245,6 +1458,10 @@ export type CompetitionTeamUpdateArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
   /**
    * The data needed to update a CompetitionTeam.
    */
@@ -1297,6 +1514,10 @@ export type CompetitionTeamUpdateManyAndReturnArgs<ExtArgs extends runtime.Types
    * Limit how many CompetitionTeams to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1311,6 +1532,10 @@ export type CompetitionTeamUpsertArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
   /**
    * The filter to search for the CompetitionTeam to update in case it exists.
    */
@@ -1337,6 +1562,10 @@ export type CompetitionTeamDeleteArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
   /**
    * Filter which CompetitionTeam to delete.
    */
@@ -1369,4 +1598,8 @@ export type CompetitionTeamDefaultArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the CompetitionTeam
    */
   omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
 }

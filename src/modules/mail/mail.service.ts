@@ -1,114 +1,188 @@
 import { Injectable, Logger } from '@nestjs/common';
+import * as fs from 'fs';
+import * as path from 'path';
 import * as nodemailer from 'nodemailer';
+import { RenderedEmail, adminUrl } from './templates/layout';
+import { LOGO_CID, LOGO_PNG_BASE64, LOGO_SRC_TOKEN } from './templates/logo';
+import {
+  competitionWinnersEmail,
+  MonthlyReportData,
+  monthlyReportEmail,
+  passwordChangedEmail,
+  passwordResetEmail,
+  taskAssignedEmail,
+  WeeklyReportData,
+  weeklyTaskReportEmail,
+  welcomeEmail,
+} from './templates/emails';
 
+/**
+ * Sends every TripUp email with the shared designed template.
+ *
+ * Configuration (environment):
+ *  - MAIL_HOST / MAIL_PORT / MAIL_USER / MAIL_PASS / MAIL_FROM — SMTP.
+ *    For Gmail use smtp.gmail.com, port 587 (or 465) and an App Password;
+ *    Gmail refuses the normal account password over SMTP.
+ *  - MAIL_PREVIEW_DIR — when set, emails are written there as .html files
+ *    instead of being sent (for local development and design review).
+ *  - MAIL_DISABLED=true — skip sending entirely.
+ *
+ * Sending never throws: a failed email must not break the action that
+ * triggered it. Failures are logged.
+ */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private transporter: nodemailer.Transporter;
+  private readonly transporter: nodemailer.Transporter | null;
+  private readonly previewDir = process.env.MAIL_PREVIEW_DIR || '';
 
   constructor() {
-    // Basic setup, in a real app these come from ConfigService
-    this.transporter = nodemailer.createTransport({
-      host: process.env.MAIL_HOST,
-      port: Number(process.env.MAIL_PORT),
-      auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
-      },
-    });
+    const port = Number(process.env.MAIL_PORT) || 587;
+    this.transporter =
+      process.env.MAIL_HOST && process.env.MAIL_DISABLED !== 'true'
+        ? nodemailer.createTransport({
+            host: process.env.MAIL_HOST,
+            port,
+            secure: port === 465,
+            auth: process.env.MAIL_USER
+              ? { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
+              : undefined,
+          })
+        : null;
   }
 
-  async sendWelcomeEmail(
+  /** Sends one rendered email. Returns true when it was sent (or previewed). */
+  async send(to: string, email: RenderedEmail, kind: string): Promise<boolean> {
+    if (!to) return false;
+    if (this.previewDir) return this.writePreview(to, email, kind);
+    if (!this.transporter) {
+      this.logger.warn(
+        `Mail is not configured; skipped ${kind} email to ${to}`,
+      );
+      return false;
+    }
+    try {
+      await this.transporter.sendMail({
+        from: process.env.MAIL_FROM || process.env.MAIL_USER,
+        to,
+        subject: email.subject,
+        html: email.html.split(LOGO_SRC_TOKEN).join(`cid:${LOGO_CID}`),
+        text: email.text,
+        // The logo travels with the email, so it shows without remote images.
+        attachments: email.html.includes(LOGO_SRC_TOKEN)
+          ? [
+              {
+                filename: 'tripup-logo.png',
+                content: Buffer.from(LOGO_PNG_BASE64, 'base64'),
+                cid: LOGO_CID,
+                contentType: 'image/png',
+              },
+            ]
+          : [],
+      });
+      this.logger.log(`Sent ${kind} email to ${to}`);
+      return true;
+    } catch (error) {
+      this.logger.error(
+        `Failed to send ${kind} email to ${to}`,
+        error as Error,
+      );
+      return false;
+    }
+  }
+
+  private writePreview(to: string, email: RenderedEmail, kind: string) {
+    try {
+      fs.mkdirSync(this.previewDir, { recursive: true });
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const safeTo = to.replace(/[^a-z0-9@._-]/gi, '_');
+      const base = path.join(this.previewDir, `${stamp}_${kind}_${safeTo}`);
+      const banner = `<!-- To: ${to} | Subject: ${email.subject} -->\n`;
+      const html = email.html
+        .split(LOGO_SRC_TOKEN)
+        .join(`data:image/png;base64,${LOGO_PNG_BASE64}`);
+      fs.writeFileSync(`${base}.html`, banner + html, 'utf8');
+      fs.writeFileSync(
+        `${base}.txt`,
+        `To: ${to}\nSubject: ${email.subject}\n\n${email.text}`,
+        'utf8',
+      );
+      this.logger.log(`Previewed ${kind} email to ${to} → ${base}.html`);
+      return true;
+    } catch (error) {
+      this.logger.error(
+        `Failed to write ${kind} email preview`,
+        error as Error,
+      );
+      return false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Account
+  // ---------------------------------------------------------------------------
+
+  sendWelcomeEmail(
     to: string,
     name: string,
     addedByName: string | null,
     roleName: string | null,
     temporaryPassword?: string,
   ) {
-    const creatorText = addedByName ? `added by <strong>${addedByName}</strong>` : 'added by an administrator';
-    const roleText = roleName ? ` with the role of <strong>${roleName}</strong>` : '';
-    
-    const adminUrl = 'https://admin-tripup-studio.lovable.app/login';
-
-    const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <div style="background-color: #2563eb; padding: 24px; text-align: center;">
-          <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Welcome to TripUp!</h1>
-        </div>
-        <div style="padding: 32px; background-color: #ffffff;">
-          <p style="font-size: 16px; color: #333333; margin-top: 0;">Hello <strong>${name}</strong>,</p>
-          <p style="font-size: 16px; color: #4b5563; line-height: 1.5;">You have been ${creatorText}${roleText} to the TripUp Admin platform.</p>
-          
-          ${temporaryPassword ? `
-          <div style="background-color: #f3f4f6; border-left: 4px solid #2563eb; padding: 16px; margin: 24px 0; border-radius: 4px;">
-            <p style="margin: 0 0 8px 0; font-size: 14px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: bold;">Your Login Credentials</p>
-            <p style="margin: 0 0 8px 0; font-size: 16px; color: #111827;"><strong>Email:</strong> ${to}</p>
-            <p style="margin: 0; font-size: 16px; color: #111827;"><strong>Password:</strong> <span style="font-family: monospace; background-color: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${temporaryPassword}</span></p>
-          </div>
-          <p style="font-size: 14px; color: #dc2626; margin-bottom: 24px;">⚠️ Please log in and change your password immediately.</p>
-          ` : ''}
-          
-          <div style="text-align: center; margin-top: 32px;">
-            <a href="${adminUrl}" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 16px;">Go to Admin Panel</a>
-          </div>
-          <p style="font-size: 14px; color: #6b7280; margin-top: 32px; text-align: center;">Or copy this link into your browser: <br><a href="${adminUrl}" style="color: #2563eb; text-decoration: none;">${adminUrl}</a></p>
-        </div>
-        <div style="background-color: #f9fafb; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
-          <p style="margin: 0; font-size: 12px; color: #9ca3af;">&copy; ${new Date().getFullYear()} TripUp. All rights reserved.</p>
-        </div>
-      </div>
-    `;
-
-    try {
-      await this.transporter.sendMail({
-        from: process.env.MAIL_FROM,
-        to,
-        subject: 'Welcome to TripUp!',
-        html,
-      });
-      this.logger.log(`Welcome email sent to ${to}`);
-    } catch (error) {
-      this.logger.error(`Failed to send welcome email to ${to}:`, error);
-    }
+    return this.send(
+      to,
+      welcomeEmail({ to, name, addedByName, roleName, temporaryPassword }),
+      'welcome',
+    );
   }
 
-  async sendPasswordResetEmail(to: string, resetToken: string) {
-    // In a real app, this would be a link to the frontend
-    const resetLink = `${process.env.FRONTEND_URL}/profile/reset-password?token=${resetToken}`;
-    
-    const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <div style="background-color: #2563eb; padding: 24px; text-align: center;">
-          <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Password Reset Request</h1>
-        </div>
-        <div style="padding: 32px; background-color: #ffffff;">
-          <p style="font-size: 16px; color: #333333; margin-top: 0;">Hello,</p>
-          <p style="font-size: 16px; color: #4b5563; line-height: 1.5;">We received a request to reset your password for the TripUp Admin platform.</p>
-          
-          <div style="text-align: center; margin-top: 32px; margin-bottom: 32px;">
-            <a href="${resetLink}" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 16px;">Reset Password</a>
-          </div>
-          
-          <p style="font-size: 14px; color: #6b7280; text-align: center;">Or copy this link into your browser: <br><a href="${resetLink}" style="color: #2563eb; text-decoration: none;">${resetLink}</a></p>
-          
-          <p style="font-size: 14px; color: #9ca3af; margin-top: 32px; border-top: 1px solid #f3f4f6; padding-top: 16px;">If you didn't request this password reset, you can safely ignore this email.</p>
-        </div>
-        <div style="background-color: #f9fafb; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
-          <p style="margin: 0; font-size: 12px; color: #9ca3af;">&copy; ${new Date().getFullYear()} TripUp. All rights reserved.</p>
-        </div>
-      </div>
-    `;
+  sendPasswordResetEmail(
+    to: string,
+    resetToken: string,
+    name?: string | null,
+    expiresInMinutes = 60,
+  ) {
+    const resetLink = adminUrl(
+      `/reset-password?token=${encodeURIComponent(resetToken)}`,
+    );
+    return this.send(
+      to,
+      passwordResetEmail({ name, resetLink, expiresInMinutes }),
+      'password-reset',
+    );
+  }
 
-    try {
-      await this.transporter.sendMail({
-        from: process.env.MAIL_FROM,
-        to,
-        subject: 'Password Reset Request',
-        html,
-      });
-      this.logger.log(`Password reset email sent to ${to}`);
-    } catch (error) {
-      this.logger.error(`Failed to send password reset email to ${to}:`, error);
-    }
+  sendPasswordChangedEmail(to: string, name?: string | null) {
+    return this.send(
+      to,
+      passwordChangedEmail({ name, when: new Date() }),
+      'password-changed',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tasks & reports
+  // ---------------------------------------------------------------------------
+
+  sendTaskAssignedEmail(
+    to: string,
+    data: Parameters<typeof taskAssignedEmail>[0],
+  ) {
+    return this.send(to, taskAssignedEmail(data), 'task-assigned');
+  }
+
+  sendWeeklyTaskReport(to: string, data: WeeklyReportData) {
+    return this.send(to, weeklyTaskReportEmail(data), 'weekly-task-report');
+  }
+
+  sendMonthlyReport(to: string, data: MonthlyReportData) {
+    return this.send(to, monthlyReportEmail(data), 'monthly-report');
+  }
+
+  sendCompetitionWinners(
+    to: string,
+    data: Parameters<typeof competitionWinnersEmail>[0],
+  ) {
+    return this.send(to, competitionWinnersEmail(data), 'competition-winners');
   }
 }

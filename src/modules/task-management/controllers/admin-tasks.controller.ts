@@ -16,6 +16,7 @@ import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
 import { PermissionGuard } from 'src/common/guards/permission.guard';
 import { Permission } from 'src/common/decorators/permission.decorator';
 import { perm } from 'src/common/constants/permissions.constant';
+import type { JwtPayload } from 'src/modules/auth/interfaces/jwt-payload.interface';
 
 import { TasksService } from '../services/tasks.service';
 import { CreateTaskDto } from '../dto/create-task.dto';
@@ -32,14 +33,17 @@ export class AdminTasksController {
 
   @Post()
   @Permission(perm('tasks', 'CREATE'))
-  async create(@Body() dto: CreateTaskDto, @CurrentUser('sub') userId: string) {
-    return this.service.create(dto, userId);
+  async create(@Body() dto: CreateTaskDto, @CurrentUser() user: JwtPayload) {
+    return this.service.create(dto, user.sub, user);
   }
 
   @Get()
   @Permission(perm('tasks', 'READ'))
-  async findAll(@Query() query: QueryTasksDto) {
-    return this.service.findAll(query);
+  async findAll(
+    @Query() query: QueryTasksDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findAll(query, user);
   }
 
   /**
@@ -54,8 +58,8 @@ export class AdminTasksController {
 
   @Get(':id')
   @Permission(perm('tasks', 'READ'))
-  async findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+  async findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(id, user);
   }
 
   /**
@@ -84,33 +88,39 @@ export class AdminTasksController {
     return this.service.findComments(taskId, query);
   }
 
+  /**
+   * The creator, or anyone with tasks.update (manage all tasks), can edit.
+   * Assignees may send a status-only change. Checked per task in the service.
+   */
   @Patch(':id')
-  @Permission(perm('tasks', 'UPDATE'))
+  @Permission(perm('tasks', 'READ'))
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateTaskDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.update(id, dto, userId);
+    return this.service.update(id, dto, user.sub, user);
   }
 
   /**
    * Dedicated status-change endpoint.
    * Produces a targeted activity log entry including statusFrom and statusTo.
    */
+  /** The creator, its assignees, or anyone with tasks.update. */
   @Patch(':id/status')
-  @Permission(perm('tasks', 'UPDATE'))
+  @Permission(perm('tasks', 'READ'))
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateTaskStatusDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.updateStatus(id, dto, userId);
+    return this.service.updateStatus(id, dto, user.sub, user);
   }
 
+  /** The creator, or anyone with tasks.delete. */
   @Delete(':id')
-  @Permission(perm('tasks', 'DELETE'))
-  async remove(@Param('id') id: string, @CurrentUser('sub') userId: string) {
-    return this.service.remove(id, userId);
+  @Permission(perm('tasks', 'READ'))
+  async remove(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, user.sub, user);
   }
 }

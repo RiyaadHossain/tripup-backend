@@ -1,6 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserActivityService } from 'src/modules/user-activity/user-activity.service';
 import { MilestoneRepository } from '../repositories/milestone.repository';
+import { milestoneCode } from '../utils/task-access.util';
+
+/** Adds the human-readable code, e.g. "MS-7". */
+const withCode = <T extends { number: number }>(m: T) => ({
+  ...m,
+  code: milestoneCode(m.number),
+});
 import { CreateMilestoneDto } from '../dto/create-milestone.dto';
 import { UpdateMilestoneDto } from '../dto/update-milestone.dto';
 
@@ -25,14 +32,14 @@ export class MilestonesService {
       name: milestone.name,
     });
 
-    return milestone;
+    return withCode(milestone);
   }
 
   async findAll() {
     const milestones = await this.repository.findMany();
 
     return milestones.map(({ _count, ...milestone }) => ({
-      ...milestone,
+      ...withCode(milestone),
       tasksCount: _count.tasks,
     }));
   }
@@ -41,8 +48,9 @@ export class MilestonesService {
     const milestones = await this.repository.findListing();
 
     return milestones.map((m) => ({
-      label: m.name,
+      label: `${milestoneCode(m.number)} ${m.name}`,
       value: m.id,
+      code: milestoneCode(m.number),
     }));
   }
 
@@ -54,7 +62,9 @@ export class MilestonesService {
 
     const updated = await this.repository.update(id, {
       ...rest,
-      ...(dueDate !== undefined && { dueDate: dueDate ? new Date(dueDate) : null }),
+      ...(dueDate !== undefined && {
+        dueDate: dueDate ? new Date(dueDate) : null,
+      }),
     });
 
     this.activityService.log('UPDATE', 'milestones', userId, {
@@ -62,7 +72,7 @@ export class MilestonesService {
       name: updated.name,
     });
 
-    return updated;
+    return withCode(updated);
   }
 
   async remove(id: string, userId?: string) {

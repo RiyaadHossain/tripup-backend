@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module';
 
 // Mail
 import { MailModule } from './modules/mail/mail.module';
+import { EmailReportsModule } from './modules/mail/email-reports.module';
 
 // Auth & RBAC
 import { AuthModule } from './modules/auth/auth.module';
@@ -29,12 +30,14 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DesignsModule } from './modules/designs/designs.module';
 import { CompetitionModule } from './modules/competition/competition.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { DataManagementModule } from './modules/data-management/data-management.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     DatabaseModule,
     MailModule,
+    EmailReportsModule,
 
     // Auth & RBAC — register before feature modules so guards can be injected
     AuthModule,
@@ -58,6 +61,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     DesignsModule,
     CompetitionModule,
     NotificationsModule,
+    DataManagementModule,
   ],
   controllers: [],
   providers: [],

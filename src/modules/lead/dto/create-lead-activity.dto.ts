@@ -16,4 +16,3 @@ export class CreateLeadActivityDto {
   @IsOptional()
   metadata?: Record<string, any>;
 }
-

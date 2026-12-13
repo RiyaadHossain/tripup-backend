@@ -15,9 +15,9 @@ export class CreateTeamDto {
   @IsNotEmpty({ message: 'Team name is required' })
   name: string;
 
-  @IsString()
-  @IsNotEmpty({ message: 'Category is required' })
-  category: string;
+  @IsUUID('all', { message: 'Choose a department' })
+  @IsNotEmpty({ message: 'Department is required' })
+  departmentId: string;
 
   @IsOptional()
   @IsString()
@@ -45,4 +45,3 @@ export class CreateTeamDto {
   @Min(0)
   annualGoal?: number;
 }
-

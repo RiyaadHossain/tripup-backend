@@ -191,6 +191,7 @@ export type DepartmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   tasks?: Prisma.TaskListRelationFilter
+  competitionTeams?: Prisma.CompetitionTeamListRelationFilter
   addedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -202,6 +203,7 @@ export type DepartmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tasks?: Prisma.TaskOrderByRelationAggregateInput
+  competitionTeams?: Prisma.CompetitionTeamOrderByRelationAggregateInput
   addedBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -216,6 +218,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   tasks?: Prisma.TaskListRelationFilter
+  competitionTeams?: Prisma.CompetitionTeamListRelationFilter
   addedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "name">
 
@@ -250,6 +253,7 @@ export type DepartmentCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskCreateNestedManyWithoutDepartmentInput
+  competitionTeams?: Prisma.CompetitionTeamCreateNestedManyWithoutDepartmentInput
   addedBy?: Prisma.UserCreateNestedOneWithoutAddedDepartmentsInput
 }
 
@@ -261,6 +265,7 @@ export type DepartmentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDepartmentInput
+  competitionTeams?: Prisma.CompetitionTeamUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -270,6 +275,7 @@ export type DepartmentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUpdateManyWithoutDepartmentNestedInput
+  competitionTeams?: Prisma.CompetitionTeamUpdateManyWithoutDepartmentNestedInput
   addedBy?: Prisma.UserUpdateOneWithoutAddedDepartmentsNestedInput
 }
 
@@ -281,6 +287,7 @@ export type DepartmentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutDepartmentNestedInput
+  competitionTeams?: Prisma.CompetitionTeamUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -351,6 +358,11 @@ export type DepartmentNullableScalarRelationFilter = {
   isNot?: Prisma.DepartmentWhereInput | null
 }
 
+export type DepartmentScalarRelationFilter = {
+  is?: Prisma.DepartmentWhereInput
+  isNot?: Prisma.DepartmentWhereInput
+}
+
 export type DepartmentCreateNestedManyWithoutAddedByInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAddedByInput, Prisma.DepartmentUncheckedCreateWithoutAddedByInput> | Prisma.DepartmentCreateWithoutAddedByInput[] | Prisma.DepartmentUncheckedCreateWithoutAddedByInput[]
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAddedByInput | Prisma.DepartmentCreateOrConnectWithoutAddedByInput[]
@@ -409,6 +421,20 @@ export type DepartmentUpdateOneWithoutTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutTasksInput, Prisma.DepartmentUpdateWithoutTasksInput>, Prisma.DepartmentUncheckedUpdateWithoutTasksInput>
 }
 
+export type DepartmentCreateNestedOneWithoutCompetitionTeamsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedCreateWithoutCompetitionTeamsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutCompetitionTeamsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneRequiredWithoutCompetitionTeamsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedCreateWithoutCompetitionTeamsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutCompetitionTeamsInput
+  upsert?: Prisma.DepartmentUpsertWithoutCompetitionTeamsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutCompetitionTeamsInput, Prisma.DepartmentUpdateWithoutCompetitionTeamsInput>, Prisma.DepartmentUncheckedUpdateWithoutCompetitionTeamsInput>
+}
+
 export type DepartmentCreateWithoutAddedByInput = {
   id?: string
   name: string
@@ -416,6 +442,7 @@ export type DepartmentCreateWithoutAddedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskCreateNestedManyWithoutDepartmentInput
+  competitionTeams?: Prisma.CompetitionTeamCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutAddedByInput = {
@@ -425,6 +452,7 @@ export type DepartmentUncheckedCreateWithoutAddedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDepartmentInput
+  competitionTeams?: Prisma.CompetitionTeamUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutAddedByInput = {
@@ -471,6 +499,7 @@ export type DepartmentCreateWithoutTasksInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  competitionTeams?: Prisma.CompetitionTeamCreateNestedManyWithoutDepartmentInput
   addedBy?: Prisma.UserCreateNestedOneWithoutAddedDepartmentsInput
 }
 
@@ -481,6 +510,7 @@ export type DepartmentUncheckedCreateWithoutTasksInput = {
   addedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  competitionTeams?: Prisma.CompetitionTeamUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutTasksInput = {
@@ -505,6 +535,7 @@ export type DepartmentUpdateWithoutTasksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  competitionTeams?: Prisma.CompetitionTeamUpdateManyWithoutDepartmentNestedInput
   addedBy?: Prisma.UserUpdateOneWithoutAddedDepartmentsNestedInput
 }
 
@@ -515,6 +546,63 @@ export type DepartmentUncheckedUpdateWithoutTasksInput = {
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  competitionTeams?: Prisma.CompetitionTeamUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutCompetitionTeamsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskCreateNestedManyWithoutDepartmentInput
+  addedBy?: Prisma.UserCreateNestedOneWithoutAddedDepartmentsInput
+}
+
+export type DepartmentUncheckedCreateWithoutCompetitionTeamsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  addedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutCompetitionTeamsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedCreateWithoutCompetitionTeamsInput>
+}
+
+export type DepartmentUpsertWithoutCompetitionTeamsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedUpdateWithoutCompetitionTeamsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedCreateWithoutCompetitionTeamsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutCompetitionTeamsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutCompetitionTeamsInput, Prisma.DepartmentUncheckedUpdateWithoutCompetitionTeamsInput>
+}
+
+export type DepartmentUpdateWithoutCompetitionTeamsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUpdateManyWithoutDepartmentNestedInput
+  addedBy?: Prisma.UserUpdateOneWithoutAddedDepartmentsNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutCompetitionTeamsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyAddedByInput = {
@@ -532,6 +620,7 @@ export type DepartmentUpdateWithoutAddedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUpdateManyWithoutDepartmentNestedInput
+  competitionTeams?: Prisma.CompetitionTeamUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutAddedByInput = {
@@ -541,6 +630,7 @@ export type DepartmentUncheckedUpdateWithoutAddedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutDepartmentNestedInput
+  competitionTeams?: Prisma.CompetitionTeamUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutAddedByInput = {
@@ -558,10 +648,12 @@ export type DepartmentUncheckedUpdateManyWithoutAddedByInput = {
 
 export type DepartmentCountOutputType = {
   tasks: number
+  competitionTeams: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | DepartmentCountOutputTypeCountTasksArgs
+  competitionTeams?: boolean | DepartmentCountOutputTypeCountCompetitionTeamsArgs
 }
 
 /**
@@ -581,6 +673,13 @@ export type DepartmentCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Type
   where?: Prisma.TaskWhereInput
 }
 
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountCompetitionTeamsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompetitionTeamWhereInput
+}
+
 
 export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -590,6 +689,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   updatedAt?: boolean
   tasks?: boolean | Prisma.Department$tasksArgs<ExtArgs>
+  competitionTeams?: boolean | Prisma.Department$competitionTeamsArgs<ExtArgs>
   addedBy?: boolean | Prisma.Department$addedByArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
@@ -626,6 +726,7 @@ export type DepartmentSelectScalar = {
 export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "addedById" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
 export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | Prisma.Department$tasksArgs<ExtArgs>
+  competitionTeams?: boolean | Prisma.Department$competitionTeamsArgs<ExtArgs>
   addedBy?: boolean | Prisma.Department$addedByArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -640,6 +741,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "Department"
   objects: {
     tasks: Prisma.$TaskPayload<ExtArgs>[]
+    competitionTeams: Prisma.$CompetitionTeamPayload<ExtArgs>[]
     addedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1044,6 +1146,7 @@ readonly fields: DepartmentFieldRefs;
 export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tasks<T extends Prisma.Department$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  competitionTeams<T extends Prisma.Department$competitionTeamsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$competitionTeamsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompetitionTeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   addedBy<T extends Prisma.Department$addedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$addedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1502,6 +1605,30 @@ export type Department$tasksArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * Department.competitionTeams
+ */
+export type Department$competitionTeamsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompetitionTeam
+   */
+  select?: Prisma.CompetitionTeamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompetitionTeam
+   */
+  omit?: Prisma.CompetitionTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompetitionTeamInclude<ExtArgs> | null
+  where?: Prisma.CompetitionTeamWhereInput
+  orderBy?: Prisma.CompetitionTeamOrderByWithRelationInput | Prisma.CompetitionTeamOrderByWithRelationInput[]
+  cursor?: Prisma.CompetitionTeamWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompetitionTeamScalarFieldEnum | Prisma.CompetitionTeamScalarFieldEnum[]
 }
 
 /**

@@ -1,5 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
   IsInt,
   IsOptional,
@@ -46,7 +48,31 @@ export class QueryTasksDto {
   @IsUUID()
   assigneeId?: string;
 
+  /**
+   * Tasks assigned to any of these users (comma-separated or repeated).
+   * Used for team views: "Assigned to my team" and the Team filter.
+   */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    (Array.isArray(value) ? value : String(value).split(','))
+      .map((v) => String(v).trim())
+      .filter(Boolean),
+  )
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID('all', { each: true })
+  assigneeIds?: string[];
+
+  /** Tasks created by this user. */
   @IsOptional()
   @IsUUID()
-  parentId?: string;
+  addedById?: string;
+
+  /** A parent task id, or "none" for top-level tasks only. */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'none' ? null : value,
+  )
+  @IsUUID()
+  parentId?: string | null;
 }

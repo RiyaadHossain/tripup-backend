@@ -1,8 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from 'generated/src/prisma/client';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { NotificationType, Prisma } from 'generated/src/prisma/client';
 import { PrismaService } from 'src/database/prisma/prisma.service';
 import { UserActivityService } from 'src/modules/user-activity/user-activity.service';
 import { NotificationsService } from 'src/modules/notifications/notifications.service';
+import { MailService } from 'src/modules/mail/mail.service';
 import { TaskRepository } from '../repositories/task.repository';
 import { CreateTaskDto } from '../dto/create-task.dto';
 import { UpdateTaskDto } from '../dto/update-task.dto';
@@ -16,6 +22,56 @@ import {
   sanitizeRichContent,
   validateMentionCorrespondence,
 } from '../utils/task-html.util';
+import {
+  milestoneCode,
+  taskAccess,
+  taskCode,
+  type TaskActor,
+} from '../utils/task-access.util';
+
+const STATUS_LABELS: Record<string, string> = {
+  TO_DO: 'To Do',
+  IN_PROGRESS: 'In Progress',
+  IN_REVIEW: 'In Review',
+  DONE: 'Done',
+};
+
+/** Plain names for the fields an edit can change, used in notifications. */
+const FIELD_LABELS: Record<string, string> = {
+  title: 'title',
+  description: 'description',
+  priority: 'priority',
+  status: 'status',
+  deadline: 'due date',
+  attachment: 'attachment',
+  milestoneId: 'milestone',
+  departmentId: 'department',
+  parentId: 'parent task',
+  assignees: 'assignees',
+};
+
+const isoOrNull = (d?: Date | string | null) =>
+  d ? new Date(d).toISOString() : null;
+
+/** "title", "title and priority", "title, priority and due date". */
+const listOf = (items: string[]) =>
+  items.length <= 1
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+/**
+ * Keeps Task.completedAt in step with status transitions so completion
+ * trends reflect when work was actually finished, not a later edit.
+ */
+function completionPatch(
+  from: string,
+  to: string | undefined,
+): { completedAt?: Date | null } {
+  if (!to || to === from) return {};
+  if (to === 'DONE') return { completedAt: new Date() };
+  if (from === 'DONE') return { completedAt: null };
+  return {};
+}
 
 @Injectable()
 export class TasksService {
@@ -24,12 +80,58 @@ export class TasksService {
     private readonly activityService: UserActivityService,
     private readonly notificationsService: NotificationsService,
     private readonly prisma: PrismaService,
+    private readonly mailService: MailService,
   ) {}
+
+  /** Emails people newly assigned to a task (never the person assigning). */
+  private emailAssignees(
+    task: {
+      id: string;
+      number?: number | null;
+      title: string;
+      priority?: string | null;
+      deadline?: Date | null;
+      milestone?: { name: string } | null;
+    },
+    userIds: string[],
+    actorId?: string | null,
+  ) {
+    const ids = userIds.filter((id) => id && id !== actorId);
+    if (!ids.length) return;
+    void (async () => {
+      const [users, actor] = await Promise.all([
+        this.prisma.user.findMany({
+          where: { id: { in: ids } },
+          select: { email: true, name: true },
+        }),
+        actorId
+          ? this.prisma.user.findUnique({
+              where: { id: actorId },
+              select: { name: true },
+            })
+          : null,
+      ]);
+      for (const u of users) {
+        await this.mailService.sendTaskAssignedEmail(u.email, {
+          name: u.name,
+          assignerName: actor?.name ?? 'Someone',
+          taskId: task.id,
+          code: taskCode(task.number),
+          title: task.title,
+          priority: task.priority,
+          deadline: task.deadline,
+          milestone: task.milestone?.name ?? null,
+        });
+      }
+    })().catch((err) =>
+      console.error('[TasksService] Assignment email error:', err),
+    );
+  }
 
   /**
    * Transforms raw database task into standard frontend response shape.
    */
-  private formatTaskResponse(task: any) {
+  private formatTaskResponse(task: any, actor?: TaskActor | null) {
     if (!task) return null;
 
     let assignees: { id: string; name: string; email: string }[] = [];
@@ -50,8 +152,16 @@ export class TasksService {
       });
     }
 
-    const subTasks = task.children || [];
-    const parentTask = task.parent || null;
+    const subTasks = (task.children || []).map((c: any) => ({
+      ...c,
+      code: taskCode(c.number),
+    }));
+    const parentTask = task.parent
+      ? { ...task.parent, code: taskCode(task.parent.number) }
+      : null;
+    const milestone = task.milestone
+      ? { ...task.milestone, code: milestoneCode(task.milestone.number) }
+      : null;
     const createdBy = task.addedBy
       ? {
           id: task.addedBy.id,
@@ -62,6 +172,8 @@ export class TasksService {
 
     return {
       id: task.id,
+      number: task.number ?? null,
+      code: taskCode(task.number),
       title: task.title,
       description: task.description ?? null,
       descriptionFormat: task.descriptionFormat || 'plain',
@@ -72,7 +184,7 @@ export class TasksService {
       attachment: task.attachment ?? null,
       assignees,
       milestoneId: task.milestoneId ?? null,
-      milestone: task.milestone ?? null,
+      milestone,
       departmentId: task.departmentId ?? null,
       department: task.department ?? null,
       parentId: task.parentId ?? null,
@@ -82,6 +194,8 @@ export class TasksService {
       createdBy,
       createdAt: task.createdAt ? new Date(task.createdAt).toISOString() : null,
       updatedAt: task.updatedAt ? new Date(task.updatedAt).toISOString() : null,
+      /** What the signed-in user may do with this task. */
+      access: taskAccess(task, actor),
       // Backward-compatible properties
       parent: parentTask,
       children: subTasks,
@@ -93,7 +207,7 @@ export class TasksService {
   // Create
   // ---------------------------------------------------------------------------
 
-  async create(dto: CreateTaskDto, userId: string) {
+  async create(dto: CreateTaskDto, userId: string, actor?: TaskActor) {
     const {
       assigneeIds,
       milestoneId,
@@ -114,7 +228,10 @@ export class TasksService {
     if (format === 'html' && description) {
       sanitizedDescription = sanitizeRichContent(description);
       const htmlMentions = extractMentionsFromHtml(sanitizedDescription);
-      verifiedMentionIds = validateMentionCorrespondence(mentionedUserIds, htmlMentions);
+      verifiedMentionIds = validateMentionCorrespondence(
+        mentionedUserIds,
+        htmlMentions,
+      );
 
       if (verifiedMentionIds.length > 0) {
         const count = await this.prisma.user.count({
@@ -128,6 +245,7 @@ export class TasksService {
 
     const data: Prisma.TaskCreateInput = {
       ...rest,
+      ...(rest.status === 'DONE' && { completedAt: new Date() }),
       description: sanitizedDescription,
       descriptionFormat: format,
       mentionedUserIds: verifiedMentionIds,
@@ -139,7 +257,9 @@ export class TasksService {
       addedBy: userId ? { connect: { id: userId } } : undefined,
       ...(assigneeIds?.length && {
         assignees: {
-          create: assigneeIds.map((uid) => ({ user: { connect: { id: uid } } })),
+          create: assigneeIds.map((uid) => ({
+            user: { connect: { id: uid } },
+          })),
         },
       }),
     };
@@ -153,46 +273,132 @@ export class TasksService {
 
     // Notify assignees (excluding creator)
     if (assigneeIds?.length) {
-      this.notificationsService.notifyTaskAssigned({
-        taskId: task.id,
-        taskTitle: task.title,
-        assignerId: userId,
-        assigneeIds,
-      }).catch((err) => console.error('[TasksService] Notification error:', err));
+      this.notificationsService
+        .notifyTaskAssigned({
+          taskId: task.id,
+          taskTitle: this.label(task),
+          assignerId: userId,
+          assigneeIds,
+        })
+        .catch((err) =>
+          console.error('[TasksService] Notification error:', err),
+        );
     }
+
+    if (assigneeIds?.length) this.emailAssignees(task, assigneeIds, userId);
 
     // Trigger mention notifications if present
     if (verifiedMentionIds.length > 0) {
-      this.notificationsService.notifyTaskMention({
-        taskId: task.id,
-        taskTitle: task.title,
-        actorId: userId,
-        commentId: null,
-        mentionedUserIds: verifiedMentionIds,
-        creatorId: userId,
-        assigneeIds,
-      }).catch((err) => console.error('[TasksService] Mention notification error:', err));
+      this.notificationsService
+        .notifyTaskMention({
+          taskId: task.id,
+          taskTitle: this.label(task),
+          actorId: userId,
+          commentId: null,
+          mentionedUserIds: verifiedMentionIds,
+          creatorId: userId,
+          assigneeIds,
+        })
+        .catch((err) =>
+          console.error('[TasksService] Mention notification error:', err),
+        );
     }
 
-    return this.formatTaskResponse(task);
+    return this.formatTaskResponse(task, actor);
+  }
+
+  /** "TASK-12 Title", for notification text. */
+  private label(task: { number?: number | null; title: string }) {
+    const code = taskCode(task.number);
+    return code ? `${code} ${task.title}` : task.title;
+  }
+
+  /**
+   * Everyone involved in a task: its creator, assignees (current and, when
+   * given, previous), people mentioned in its description, and everyone who
+   * has commented on it.
+   */
+  private async involvedUserIds(
+    task: {
+      id: string;
+      addedById?: string | null;
+      mentionedUserIds?: string[] | null;
+      assignees: { user: { id: string } }[];
+    },
+    extra: string[] = [],
+  ) {
+    const commenters = await this.prisma.taskComment.findMany({
+      where: { taskId: task.id },
+      distinct: ['authorId'],
+      select: { authorId: true },
+    });
+    return new Set<string>(
+      [
+        task.addedById,
+        ...task.assignees.map((a) => a.user.id),
+        ...(task.mentionedUserIds ?? []),
+        ...commenters.map((c) => c.authorId),
+        ...extra,
+      ].filter((id): id is string => !!id),
+    );
+  }
+
+  private assertAccess(
+    task: Parameters<typeof taskAccess>[0],
+    actor: TaskActor | undefined,
+    need: 'canEdit' | 'canChangeStatus' | 'canDelete',
+  ) {
+    if (!actor) return; // internal callers
+    if (taskAccess(task, actor)[need]) return;
+    const what = {
+      canEdit:
+        'Only the task creator or someone allowed to manage all tasks can edit this task',
+      canChangeStatus:
+        'Only the task creator, its assignees or someone allowed to manage all tasks can change its status',
+      canDelete:
+        'Only the task creator or someone allowed to delete all tasks can delete this task',
+    }[need];
+    throw new ForbiddenException(what);
   }
 
   // ---------------------------------------------------------------------------
   // Read
   // ---------------------------------------------------------------------------
 
-  async findAll(query: QueryTasksDto) {
-    const { page, limit, search, status, priority, milestoneId, departmentId, assigneeId, parentId } = query;
+  async findAll(query: QueryTasksDto, actor?: TaskActor) {
+    const {
+      page,
+      limit,
+      search,
+      status,
+      priority,
+      milestoneId,
+      departmentId,
+      assigneeId,
+      assigneeIds,
+      addedById,
+      parentId,
+    } = query;
     const skip = (page - 1) * limit;
 
     const { data, total } = await this.repository.findMany(
-      { search, status, priority, milestoneId, departmentId, assigneeId, parentId },
+      {
+        search,
+        status,
+        priority,
+        milestoneId,
+        departmentId,
+        assigneeId,
+        assigneeIds,
+        addedById,
+        parentId,
+      },
       skip,
       limit,
     );
 
     return {
-      data: data.map((t) => this.formatTaskResponse(t)),
+      data: data.map((t) => this.formatTaskResponse(t, actor)),
       meta: {
         total,
         page,
@@ -202,17 +408,17 @@ export class TasksService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, actor?: TaskActor) {
     const task = await this.repository.findById(id);
     if (!task) throw new NotFoundException('Task not found');
-    return this.formatTaskResponse(task);
+    return this.formatTaskResponse(task, actor);
   }
 
   async findListing() {
     const tasks = await this.repository.findListing();
 
     return tasks.map((t) => ({
-      label: t.title,
+      label: this.label(t),
       value: t.id,
     }));
   }
@@ -221,9 +427,25 @@ export class TasksService {
   // Update
   // ---------------------------------------------------------------------------
 
-  async update(id: string, dto: UpdateTaskDto, userId?: string) {
+  async update(
+    id: string,
+    dto: UpdateTaskDto,
+    userId?: string,
+    actor?: TaskActor,
+  ) {
     const existing = await this.repository.findById(id);
     if (!existing) throw new NotFoundException('Task not found');
+
+    // A status-only edit needs the status right; anything else needs edit.
+    const fields = Object.keys(dto).filter(
+      (k) => (dto as Record<string, unknown>)[k] !== undefined,
+    );
+    const statusOnly = fields.length > 0 && fields.every((k) => k === 'status');
+    this.assertAccess(
+      existing,
+      actor,
+      statusOnly ? 'canChangeStatus' : 'canEdit',
+    );
 
     const {
       assigneeIds,
@@ -244,12 +466,18 @@ export class TasksService {
     let newlyAddedMentions: string[] = [];
 
     if (description !== undefined) {
-      finalFormat = descriptionFormat !== undefined ? descriptionFormat : (existing.descriptionFormat || 'plain');
+      finalFormat =
+        descriptionFormat !== undefined
+          ? descriptionFormat
+          : existing.descriptionFormat || 'plain';
 
       if (finalFormat === 'html' && description) {
         finalDescription = sanitizeRichContent(description);
         const htmlMentions = extractMentionsFromHtml(finalDescription);
-        finalMentionedUserIds = validateMentionCorrespondence(mentionedUserIds, htmlMentions);
+        finalMentionedUserIds = validateMentionCorrespondence(
+          mentionedUserIds,
+          htmlMentions,
+        );
 
         if (finalMentionedUserIds.length > 0) {
           const count = await this.prisma.user.count({
@@ -266,30 +494,53 @@ export class TasksService {
       }
 
       const previouslyStoredMentions = new Set(existing.mentionedUserIds || []);
-      newlyAddedMentions = finalMentionedUserIds.filter((uid) => !previouslyStoredMentions.has(uid));
+      newlyAddedMentions = finalMentionedUserIds.filter(
+        (uid) => !previouslyStoredMentions.has(uid),
+      );
     } else if (mentionedUserIds !== undefined) {
       if (mentionedUserIds.length === 0) {
         finalMentionedUserIds = [];
       } else {
-        const htmlMentions = extractMentionsFromHtml(existing.description || '');
-        finalMentionedUserIds = validateMentionCorrespondence(mentionedUserIds, htmlMentions);
-        const previouslyStoredMentions = new Set(existing.mentionedUserIds || []);
-        newlyAddedMentions = finalMentionedUserIds.filter((uid) => !previouslyStoredMentions.has(uid));
+        const htmlMentions = extractMentionsFromHtml(
+          existing.description || '',
+        );
+        finalMentionedUserIds = validateMentionCorrespondence(
+          mentionedUserIds,
+          htmlMentions,
+        );
+        const previouslyStoredMentions = new Set(
+          existing.mentionedUserIds || [],
+        );
+        newlyAddedMentions = finalMentionedUserIds.filter(
+          (uid) => !previouslyStoredMentions.has(uid),
+        );
       }
     }
 
     const data: Prisma.TaskUpdateInput = {
       ...rest,
       ...(description !== undefined && { description: finalDescription }),
-      ...(descriptionFormat !== undefined || description !== undefined ? { descriptionFormat: finalFormat } : {}),
-      ...(mentionedUserIds !== undefined || description !== undefined ? { mentionedUserIds: finalMentionedUserIds } : {}),
-      ...(deadline !== undefined && { deadline: deadline ? new Date(deadline) : null }),
-      ...(attachment !== undefined && { attachment: (attachment as Prisma.InputJsonValue) ?? Prisma.JsonNull }),
+      ...(descriptionFormat !== undefined || description !== undefined
+        ? { descriptionFormat: finalFormat }
+        : {}),
+      ...(mentionedUserIds !== undefined || description !== undefined
+        ? { mentionedUserIds: finalMentionedUserIds }
+        : {}),
+      ...(deadline !== undefined && {
+        deadline: deadline ? new Date(deadline) : null,
+      }),
+      ...(attachment !== undefined && {
+        attachment: (attachment as Prisma.InputJsonValue) ?? Prisma.JsonNull,
+      }),
       ...(milestoneId !== undefined && {
-        milestone: milestoneId ? { connect: { id: milestoneId } } : { disconnect: true },
+        milestone: milestoneId
+          ? { connect: { id: milestoneId } }
+          : { disconnect: true },
       }),
       ...(departmentId !== undefined && {
-        department: departmentId ? { connect: { id: departmentId } } : { disconnect: true },
+        department: departmentId
+          ? { connect: { id: departmentId } }
+          : { disconnect: true },
       }),
       ...(parentId !== undefined && {
         parent: parentId ? { connect: { id: parentId } } : { disconnect: true },
@@ -297,12 +548,62 @@ export class TasksService {
       ...(assigneeIds !== undefined && {
         assignees: {
           deleteMany: {},
-          create: assigneeIds.map((uid) => ({ user: { connect: { id: uid } } })),
+          create: assigneeIds.map((uid) => ({
+            user: { connect: { id: uid } },
+          })),
         },
       }),
     };
 
-    const updated = await this.repository.update(id, data);
+    const updated = await this.repository.update(id, {
+      ...data,
+      ...completionPatch(existing.status, rest.status),
+    });
+
+    // Which fields really changed, for the notification text.
+    const changed: string[] = [];
+    if (rest.title !== undefined && rest.title !== existing.title)
+      changed.push('title');
+    if (
+      description !== undefined &&
+      (finalDescription ?? null) !== (existing.description ?? null)
+    )
+      changed.push('description');
+    if (rest.priority !== undefined && rest.priority !== existing.priority)
+      changed.push('priority');
+    if (rest.status !== undefined && rest.status !== existing.status)
+      changed.push('status');
+    if (
+      deadline !== undefined &&
+      isoOrNull(deadline) !== isoOrNull(existing.deadline)
+    )
+      changed.push('deadline');
+    if (
+      attachment !== undefined &&
+      JSON.stringify(attachment ?? null) !==
+        JSON.stringify(existing.attachment ?? null)
+    )
+      changed.push('attachment');
+    if (
+      milestoneId !== undefined &&
+      (milestoneId || null) !== existing.milestoneId
+    )
+      changed.push('milestoneId');
+    if (
+      departmentId !== undefined &&
+      (departmentId || null) !== existing.departmentId
+    )
+      changed.push('departmentId');
+    if (parentId !== undefined && (parentId || null) !== existing.parentId)
+      changed.push('parentId');
+    const before = new Set(existing.assignees.map((a) => a.user.id));
+    if (
+      assigneeIds !== undefined &&
+      (assigneeIds.length !== before.size ||
+        assigneeIds.some((a) => !before.has(a)))
+    ) {
+      changed.push('assignees');
+    }
 
     // Log assignee change separately for clarity
     if (assigneeIds !== undefined) {
@@ -313,15 +614,24 @@ export class TasksService {
       });
 
       // Notify new assignees
-      const existingAssigneeIds = new Set(existing.assignees.map((a) => a.user.id));
-      const newlyAssignedIds = assigneeIds.filter((uid) => !existingAssigneeIds.has(uid));
+      const existingAssigneeIds = new Set(
+        existing.assignees.map((a) => a.user.id),
+      );
+      const newlyAssignedIds = assigneeIds.filter(
+        (uid) => !existingAssigneeIds.has(uid),
+      );
       if (newlyAssignedIds.length > 0) {
-        this.notificationsService.notifyTaskAssigned({
-          taskId: updated.id,
-          taskTitle: updated.title,
-          assignerId: userId,
-          assigneeIds: newlyAssignedIds,
-        }).catch((err) => console.error('[TasksService] Notification error:', err));
+        this.emailAssignees(updated, newlyAssignedIds, userId);
+        this.notificationsService
+          .notifyTaskAssigned({
+            taskId: updated.id,
+            taskTitle: this.label(updated),
+            assignerId: userId,
+            assigneeIds: newlyAssignedIds,
+          })
+          .catch((err) =>
+            console.error('[TasksService] Notification error:', err),
+          );
       }
     } else {
       this.activityService.log('UPDATE', 'tasks', userId, {
@@ -330,41 +640,83 @@ export class TasksService {
       });
     }
 
-    // Notify all active assignees & creator of the update
+    // Tell everyone involved (including anyone just removed) what changed.
+    // Newly added assignees already got an "assigned" notification.
     const currentAssigneeIds = updated.assignees.map((a) => a.user.id);
-    this.notificationsService.notifyTaskUpdated({
-      taskId: updated.id,
-      taskTitle: updated.title,
-      updaterId: userId,
-      assigneeIds: currentAssigneeIds,
-      creatorId: existing.addedBy?.id,
-    }).catch((err) => console.error('[TasksService] Notification error:', err));
+    if (changed.length > 0) {
+      const newlyAssigned = new Set(
+        currentAssigneeIds.filter((uid) => !before.has(uid)),
+      );
+      const statusOnlyChange = changed.length === 1 && changed[0] === 'status';
+      this.involvedUserIds(updated, [...before])
+        .then((ids) =>
+          this.notificationsService.notifyTaskActivity({
+            taskId: updated.id,
+            taskCode: taskCode(updated.number),
+            taskTitle: updated.title,
+            actorId: userId,
+            recipientIds: [...ids].filter((uid) => !newlyAssigned.has(uid)),
+            type: statusOnlyChange
+              ? NotificationType.TASK_STATUS_CHANGED
+              : NotificationType.TASK_UPDATED,
+            title: statusOnlyChange ? 'Task status changed' : 'Task updated',
+            message: (actor, task) =>
+              statusOnlyChange
+                ? `${actor} moved ${task} to ${STATUS_LABELS[updated.status] ?? updated.status}`
+                : `${actor} changed the ${listOf(changed.map((c) => FIELD_LABELS[c] ?? c))} of ${task}`,
+            metadata: {
+              event: 'TASK_UPDATED',
+              changedFields: changed,
+              statusFrom: existing.status,
+              statusTo: updated.status,
+            },
+          }),
+        )
+        .catch((err) =>
+          console.error('[TasksService] Notification error:', err),
+        );
+    }
 
     // Trigger mention notifications ONLY for newly added mention IDs
     if (newlyAddedMentions.length > 0 && userId) {
-      this.notificationsService.notifyTaskMention({
-        taskId: updated.id,
-        taskTitle: updated.title,
-        actorId: userId,
-        commentId: null,
-        mentionedUserIds: newlyAddedMentions,
-        creatorId: existing.addedBy?.id,
-        assigneeIds: currentAssigneeIds,
-      }).catch((err) => console.error('[TasksService] Mention notification error:', err));
+      this.notificationsService
+        .notifyTaskMention({
+          taskId: updated.id,
+          taskTitle: this.label(updated),
+          actorId: userId,
+          commentId: null,
+          mentionedUserIds: newlyAddedMentions,
+          creatorId: existing.addedBy?.id,
+          assigneeIds: currentAssigneeIds,
+        })
+        .catch((err) =>
+          console.error('[TasksService] Mention notification error:', err),
+        );
     }
 
-    return this.formatTaskResponse(updated);
+    return this.formatTaskResponse(updated, actor);
   }
 
   // ---------------------------------------------------------------------------
   // Status change (dedicated — produces a targeted activity log)
   // ---------------------------------------------------------------------------
 
-  async updateStatus(id: string, dto: UpdateTaskStatusDto, userId?: string) {
+  async updateStatus(
+    id: string,
+    dto: UpdateTaskStatusDto,
+    userId?: string,
+    actor?: TaskActor,
+  ) {
     const existing = await this.repository.findById(id);
     if (!existing) throw new NotFoundException('Task not found');
+    this.assertAccess(existing, actor, 'canChangeStatus');
+    if (existing.status === dto.status)
+      return this.formatTaskResponse(existing, actor);
 
-    const updated = await this.repository.update(id, { status: dto.status });
+    const updated = await this.repository.update(id, {
+      status: dto.status,
+      ...completionPatch(existing.status, dto.status),
+    });
 
     this.activityService.log('UPDATE', 'tasks', userId, {
       id: updated.id,
@@ -374,42 +726,63 @@ export class TasksService {
       statusTo: dto.status,
     });
 
-    const currentAssigneeIds = existing.assignees.map((a) => a.user.id);
-    this.notificationsService.notifyTaskUpdated({
-      taskId: updated.id,
-      taskTitle: updated.title,
-      updaterId: userId,
-      assigneeIds: currentAssigneeIds,
-      creatorId: existing.addedBy?.id,
-      eventType: 'STATUS_CHANGE',
-      statusFrom: existing.status,
-      statusTo: dto.status,
-    }).catch((err) => console.error('[TasksService] Notification error:', err));
+    const statusLabel = STATUS_LABELS[dto.status] ?? dto.status;
+    this.involvedUserIds(updated)
+      .then((ids) =>
+        this.notificationsService.notifyTaskActivity({
+          taskId: updated.id,
+          taskCode: taskCode(updated.number),
+          taskTitle: updated.title,
+          actorId: userId,
+          recipientIds: ids,
+          type: NotificationType.TASK_STATUS_CHANGED,
+          title:
+            dto.status === 'DONE' ? 'Task completed' : 'Task status changed',
+          message: (actor, task) =>
+            dto.status === 'DONE'
+              ? `${actor} marked ${task} as done`
+              : `${actor} moved ${task} to ${statusLabel}`,
+          metadata: {
+            event: 'STATUS_CHANGE',
+            statusFrom: existing.status,
+            statusTo: dto.status,
+          },
+        }),
+      )
+      .catch((err) => console.error('[TasksService] Notification error:', err));
 
-    return this.formatTaskResponse(updated);
+    return this.formatTaskResponse(updated, actor);
   }
 
   // ---------------------------------------------------------------------------
   // Delete
   // ---------------------------------------------------------------------------
 
-  async remove(id: string, userId?: string) {
+  async remove(id: string, userId?: string, actor?: TaskActor) {
     const existing = await this.repository.findById(id);
     if (!existing) throw new NotFoundException('Task not found');
+    this.assertAccess(existing, actor, 'canDelete');
+    // Collect recipients before the comments are deleted with the task.
+    const involved = await this.involvedUserIds(existing);
 
     this.activityService.log('DELETE', 'tasks', userId, {
       id: existing.id,
       name: existing.title,
     });
 
-    const currentAssigneeIds = existing.assignees.map((a) => a.user.id);
-    this.notificationsService.notifyTaskDeleted({
-      taskId: existing.id,
-      taskTitle: existing.title,
-      deleterId: userId,
-      assigneeIds: currentAssigneeIds,
-      creatorId: existing.addedBy?.id,
-    }).catch((err) => console.error('[TasksService] Notification error:', err));
+    this.notificationsService
+      .notifyTaskActivity({
+        taskId: existing.id,
+        taskCode: taskCode(existing.number),
+        taskTitle: existing.title,
+        actorId: userId,
+        recipientIds: involved,
+        type: NotificationType.TASK_DELETED,
+        title: 'Task deleted',
+        message: (actor, task) => `${actor} deleted ${task}`,
+        metadata: { event: 'TASK_DELETED' },
+      })
+      .catch((err) => console.error('[TasksService] Notification error:', err));
 
     return this.repository.delete(id);
   }
@@ -418,7 +791,11 @@ export class TasksService {
   // Task Comments
   // ---------------------------------------------------------------------------
 
-  async createComment(taskId: string, dto: CreateTaskCommentDto, userId: string) {
+  async createComment(
+    taskId: string,
+    dto: CreateTaskCommentDto,
+    userId: string,
+  ) {
     const task = await this.repository.findById(taskId);
     if (!task) throw new NotFoundException('Task not found');
 
@@ -433,7 +810,10 @@ export class TasksService {
     }
 
     const htmlMentions = extractMentionsFromHtml(sanitized);
-    const verifiedMentionIds = validateMentionCorrespondence(dto.mentionedUserIds, htmlMentions);
+    const verifiedMentionIds = validateMentionCorrespondence(
+      dto.mentionedUserIds,
+      htmlMentions,
+    );
 
     // Verify mentioned users exist in current account / DB
     if (verifiedMentionIds.length > 0) {
@@ -460,19 +840,45 @@ export class TasksService {
       taskId,
     });
 
-    // Notify mentioned users and associated users (creator + assignees), excluding actor
+    // People mentioned get a "mentioned you" notification; everyone else
+    // involved in the task gets a "new comment" one. Never the author.
+    const mentioned = new Set(verifiedMentionIds);
     if (verifiedMentionIds.length > 0) {
-      const currentAssigneeIds = task.assignees.map((a) => a.user.id);
-      this.notificationsService.notifyTaskMention({
-        taskId: task.id,
-        taskTitle: task.title,
-        actorId: userId,
-        commentId: comment.id,
-        mentionedUserIds: verifiedMentionIds,
-        creatorId: task.addedBy?.id,
-        assigneeIds: currentAssigneeIds,
-      }).catch((err) => console.error('[TasksService] Comment mention notification error:', err));
+      this.notificationsService
+        .notifyTaskMention({
+          taskId: task.id,
+          taskTitle: this.label(task),
+          actorId: userId,
+          commentId: comment.id,
+          mentionedUserIds: verifiedMentionIds,
+          // Involved people are told about the comment below instead.
+          creatorId: null,
+          assigneeIds: [],
+        })
+        .catch((err) =>
+          console.error(
+            '[TasksService] Comment mention notification error:',
+            err,
+          ),
+        );
     }
+    this.involvedUserIds(task)
+      .then((ids) =>
+        this.notificationsService.notifyTaskActivity({
+          taskId: task.id,
+          taskCode: taskCode(task.number),
+          taskTitle: task.title,
+          actorId: userId,
+          recipientIds: [...ids].filter((uid) => !mentioned.has(uid)),
+          type: NotificationType.TASK_COMMENTED,
+          title: 'New comment',
+          message: (actor, label) => `${actor} commented on ${label}`,
+          metadata: { event: 'TASK_COMMENT', commentId: comment.id },
+        }),
+      )
+      .catch((err) =>
+        console.error('[TasksService] Comment notification error:', err),
+      );
 
     return {
       id: comment.id,
@@ -498,7 +904,11 @@ export class TasksService {
     const limit = Math.min(query.limit ?? 10, 100);
     const skip = (page - 1) * limit;
 
-    const { items, total } = await this.repository.findComments(taskId, skip, limit);
+    const { items, total } = await this.repository.findComments(
+      taskId,
+      skip,
+      limit,
+    );
 
     const formattedItems = items.map((c) => ({
       id: c.id,

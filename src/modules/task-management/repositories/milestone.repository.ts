@@ -22,7 +22,7 @@ export class MilestoneRepository {
   async findListing() {
     return this.prisma.milestone.findMany({
       orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, number: true, name: true },
     });
   }
 

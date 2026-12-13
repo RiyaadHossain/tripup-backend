@@ -80,4 +80,3 @@ export class CreateChallengeDto {
   @IsString()
   reward?: string;
 }
-

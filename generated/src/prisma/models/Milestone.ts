@@ -20,12 +20,23 @@ export type MilestoneModel = runtime.Types.Result.DefaultSelection<Prisma.$Miles
 
 export type AggregateMilestone = {
   _count: MilestoneCountAggregateOutputType | null
+  _avg: MilestoneAvgAggregateOutputType | null
+  _sum: MilestoneSumAggregateOutputType | null
   _min: MilestoneMinAggregateOutputType | null
   _max: MilestoneMaxAggregateOutputType | null
 }
 
+export type MilestoneAvgAggregateOutputType = {
+  number: number | null
+}
+
+export type MilestoneSumAggregateOutputType = {
+  number: number | null
+}
+
 export type MilestoneMinAggregateOutputType = {
   id: string | null
+  number: number | null
   name: string | null
   description: string | null
   dueDate: Date | null
@@ -36,6 +47,7 @@ export type MilestoneMinAggregateOutputType = {
 
 export type MilestoneMaxAggregateOutputType = {
   id: string | null
+  number: number | null
   name: string | null
   description: string | null
   dueDate: Date | null
@@ -46,6 +58,7 @@ export type MilestoneMaxAggregateOutputType = {
 
 export type MilestoneCountAggregateOutputType = {
   id: number
+  number: number
   name: number
   description: number
   dueDate: number
@@ -56,8 +69,17 @@ export type MilestoneCountAggregateOutputType = {
 }
 
 
+export type MilestoneAvgAggregateInputType = {
+  number?: true
+}
+
+export type MilestoneSumAggregateInputType = {
+  number?: true
+}
+
 export type MilestoneMinAggregateInputType = {
   id?: true
+  number?: true
   name?: true
   description?: true
   dueDate?: true
@@ -68,6 +90,7 @@ export type MilestoneMinAggregateInputType = {
 
 export type MilestoneMaxAggregateInputType = {
   id?: true
+  number?: true
   name?: true
   description?: true
   dueDate?: true
@@ -78,6 +101,7 @@ export type MilestoneMaxAggregateInputType = {
 
 export type MilestoneCountAggregateInputType = {
   id?: true
+  number?: true
   name?: true
   description?: true
   dueDate?: true
@@ -125,6 +149,18 @@ export type MilestoneAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MilestoneAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MilestoneSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MilestoneMinAggregateInputType
@@ -155,12 +191,15 @@ export type MilestoneGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   _count?: MilestoneCountAggregateInputType | true
+  _avg?: MilestoneAvgAggregateInputType
+  _sum?: MilestoneSumAggregateInputType
   _min?: MilestoneMinAggregateInputType
   _max?: MilestoneMaxAggregateInputType
 }
 
 export type MilestoneGroupByOutputType = {
   id: string
+  number: number
   name: string
   description: string | null
   dueDate: Date | null
@@ -168,6 +207,8 @@ export type MilestoneGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: MilestoneCountAggregateOutputType | null
+  _avg: MilestoneAvgAggregateOutputType | null
+  _sum: MilestoneSumAggregateOutputType | null
   _min: MilestoneMinAggregateOutputType | null
   _max: MilestoneMaxAggregateOutputType | null
 }
@@ -192,6 +233,7 @@ export type MilestoneWhereInput = {
   OR?: Prisma.MilestoneWhereInput[]
   NOT?: Prisma.MilestoneWhereInput | Prisma.MilestoneWhereInput[]
   id?: Prisma.StringFilter<"Milestone"> | string
+  number?: Prisma.IntFilter<"Milestone"> | number
   name?: Prisma.StringFilter<"Milestone"> | string
   description?: Prisma.StringNullableFilter<"Milestone"> | string | null
   dueDate?: Prisma.DateTimeNullableFilter<"Milestone"> | Date | string | null
@@ -204,6 +246,7 @@ export type MilestoneWhereInput = {
 
 export type MilestoneOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  number?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -216,6 +259,7 @@ export type MilestoneOrderByWithRelationInput = {
 
 export type MilestoneWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  number?: number
   AND?: Prisma.MilestoneWhereInput | Prisma.MilestoneWhereInput[]
   OR?: Prisma.MilestoneWhereInput[]
   NOT?: Prisma.MilestoneWhereInput | Prisma.MilestoneWhereInput[]
@@ -227,10 +271,11 @@ export type MilestoneWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Milestone"> | Date | string
   tasks?: Prisma.TaskListRelationFilter
   addedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id">
+}, "id" | "number">
 
 export type MilestoneOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  number?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -238,8 +283,10 @@ export type MilestoneOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MilestoneCountOrderByAggregateInput
+  _avg?: Prisma.MilestoneAvgOrderByAggregateInput
   _max?: Prisma.MilestoneMaxOrderByAggregateInput
   _min?: Prisma.MilestoneMinOrderByAggregateInput
+  _sum?: Prisma.MilestoneSumOrderByAggregateInput
 }
 
 export type MilestoneScalarWhereWithAggregatesInput = {
@@ -247,6 +294,7 @@ export type MilestoneScalarWhereWithAggregatesInput = {
   OR?: Prisma.MilestoneScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MilestoneScalarWhereWithAggregatesInput | Prisma.MilestoneScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Milestone"> | string
+  number?: Prisma.IntWithAggregatesFilter<"Milestone"> | number
   name?: Prisma.StringWithAggregatesFilter<"Milestone"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Milestone"> | string | null
   dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Milestone"> | Date | string | null
@@ -257,6 +305,7 @@ export type MilestoneScalarWhereWithAggregatesInput = {
 
 export type MilestoneCreateInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -268,6 +317,7 @@ export type MilestoneCreateInput = {
 
 export type MilestoneUncheckedCreateInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -290,6 +340,7 @@ export type MilestoneUpdateInput = {
 
 export type MilestoneUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -301,6 +352,7 @@ export type MilestoneUncheckedUpdateInput = {
 
 export type MilestoneCreateManyInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -320,6 +372,7 @@ export type MilestoneUpdateManyMutationInput = {
 
 export type MilestoneUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -340,6 +393,7 @@ export type MilestoneOrderByRelationAggregateInput = {
 
 export type MilestoneCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  number?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
@@ -348,8 +402,13 @@ export type MilestoneCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type MilestoneAvgOrderByAggregateInput = {
+  number?: Prisma.SortOrder
+}
+
 export type MilestoneMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  number?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
@@ -360,12 +419,17 @@ export type MilestoneMaxOrderByAggregateInput = {
 
 export type MilestoneMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  number?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   addedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type MilestoneSumOrderByAggregateInput = {
+  number?: Prisma.SortOrder
 }
 
 export type MilestoneNullableScalarRelationFilter = {
@@ -433,6 +497,7 @@ export type MilestoneUpdateOneWithoutTasksNestedInput = {
 
 export type MilestoneCreateWithoutAddedByInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -443,6 +508,7 @@ export type MilestoneCreateWithoutAddedByInput = {
 
 export type MilestoneUncheckedCreateWithoutAddedByInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -482,6 +548,7 @@ export type MilestoneScalarWhereInput = {
   OR?: Prisma.MilestoneScalarWhereInput[]
   NOT?: Prisma.MilestoneScalarWhereInput | Prisma.MilestoneScalarWhereInput[]
   id?: Prisma.StringFilter<"Milestone"> | string
+  number?: Prisma.IntFilter<"Milestone"> | number
   name?: Prisma.StringFilter<"Milestone"> | string
   description?: Prisma.StringNullableFilter<"Milestone"> | string | null
   dueDate?: Prisma.DateTimeNullableFilter<"Milestone"> | Date | string | null
@@ -492,6 +559,7 @@ export type MilestoneScalarWhereInput = {
 
 export type MilestoneCreateWithoutTasksInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -502,6 +570,7 @@ export type MilestoneCreateWithoutTasksInput = {
 
 export type MilestoneUncheckedCreateWithoutTasksInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -538,6 +607,7 @@ export type MilestoneUpdateWithoutTasksInput = {
 
 export type MilestoneUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -548,6 +618,7 @@ export type MilestoneUncheckedUpdateWithoutTasksInput = {
 
 export type MilestoneCreateManyAddedByInput = {
   id?: string
+  number?: number
   name: string
   description?: string | null
   dueDate?: Date | string | null
@@ -567,6 +638,7 @@ export type MilestoneUpdateWithoutAddedByInput = {
 
 export type MilestoneUncheckedUpdateWithoutAddedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -577,6 +649,7 @@ export type MilestoneUncheckedUpdateWithoutAddedByInput = {
 
 export type MilestoneUncheckedUpdateManyWithoutAddedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -617,6 +690,7 @@ export type MilestoneCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types
 
 export type MilestoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  number?: boolean
   name?: boolean
   description?: boolean
   dueDate?: boolean
@@ -630,6 +704,7 @@ export type MilestoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type MilestoneSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  number?: boolean
   name?: boolean
   description?: boolean
   dueDate?: boolean
@@ -641,6 +716,7 @@ export type MilestoneSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type MilestoneSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  number?: boolean
   name?: boolean
   description?: boolean
   dueDate?: boolean
@@ -652,6 +728,7 @@ export type MilestoneSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type MilestoneSelectScalar = {
   id?: boolean
+  number?: boolean
   name?: boolean
   description?: boolean
   dueDate?: boolean
@@ -660,7 +737,7 @@ export type MilestoneSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "dueDate" | "addedById" | "createdAt" | "updatedAt", ExtArgs["result"]["milestone"]>
+export type MilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "name" | "description" | "dueDate" | "addedById" | "createdAt" | "updatedAt", ExtArgs["result"]["milestone"]>
 export type MilestoneInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | Prisma.Milestone$tasksArgs<ExtArgs>
   addedBy?: boolean | Prisma.Milestone$addedByArgs<ExtArgs>
@@ -681,6 +758,10 @@ export type $MilestonePayload<ExtArgs extends runtime.Types.Extensions.InternalA
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    /**
+     * Sequential number behind the human-readable code, e.g. 7 → "MS-7".
+     */
+    number: number
     name: string
     description: string | null
     dueDate: Date | null
@@ -1113,6 +1194,7 @@ export interface Prisma__MilestoneClient<T, Null = never, ExtArgs extends runtim
  */
 export interface MilestoneFieldRefs {
   readonly id: Prisma.FieldRef<"Milestone", 'String'>
+  readonly number: Prisma.FieldRef<"Milestone", 'Int'>
   readonly name: Prisma.FieldRef<"Milestone", 'String'>
   readonly description: Prisma.FieldRef<"Milestone", 'String'>
   readonly dueDate: Prisma.FieldRef<"Milestone", 'DateTime'>

@@ -41,6 +41,8 @@ export type CompetitionBadgeMinAggregateOutputType = {
   icon: string | null
   metric: string | null
   target: number | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +54,8 @@ export type CompetitionBadgeMaxAggregateOutputType = {
   icon: string | null
   metric: string | null
   target: number | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +67,8 @@ export type CompetitionBadgeCountAggregateOutputType = {
   icon: number
   metric: number
   target: number
+  createdById: number
+  updatedById: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +90,8 @@ export type CompetitionBadgeMinAggregateInputType = {
   icon?: true
   metric?: true
   target?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +103,8 @@ export type CompetitionBadgeMaxAggregateInputType = {
   icon?: true
   metric?: true
   target?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +116,8 @@ export type CompetitionBadgeCountAggregateInputType = {
   icon?: true
   metric?: true
   target?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +216,8 @@ export type CompetitionBadgeGroupByOutputType = {
   icon: string
   metric: string
   target: number
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date
   updatedAt: Date
   _count: CompetitionBadgeCountAggregateOutputType | null
@@ -238,6 +252,8 @@ export type CompetitionBadgeWhereInput = {
   icon?: Prisma.StringFilter<"CompetitionBadge"> | string
   metric?: Prisma.StringFilter<"CompetitionBadge"> | string
   target?: Prisma.FloatFilter<"CompetitionBadge"> | number
+  createdById?: Prisma.StringNullableFilter<"CompetitionBadge"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionBadge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionBadge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionBadge"> | Date | string
 }
@@ -249,6 +265,8 @@ export type CompetitionBadgeOrderByWithRelationInput = {
   icon?: Prisma.SortOrder
   metric?: Prisma.SortOrder
   target?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -263,6 +281,8 @@ export type CompetitionBadgeWhereUniqueInput = Prisma.AtLeast<{
   icon?: Prisma.StringFilter<"CompetitionBadge"> | string
   metric?: Prisma.StringFilter<"CompetitionBadge"> | string
   target?: Prisma.FloatFilter<"CompetitionBadge"> | number
+  createdById?: Prisma.StringNullableFilter<"CompetitionBadge"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionBadge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionBadge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionBadge"> | Date | string
 }, "id">
@@ -274,6 +294,8 @@ export type CompetitionBadgeOrderByWithAggregationInput = {
   icon?: Prisma.SortOrder
   metric?: Prisma.SortOrder
   target?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompetitionBadgeCountOrderByAggregateInput
@@ -293,6 +315,8 @@ export type CompetitionBadgeScalarWhereWithAggregatesInput = {
   icon?: Prisma.StringWithAggregatesFilter<"CompetitionBadge"> | string
   metric?: Prisma.StringWithAggregatesFilter<"CompetitionBadge"> | string
   target?: Prisma.FloatWithAggregatesFilter<"CompetitionBadge"> | number
+  createdById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionBadge"> | string | null
+  updatedById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionBadge"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionBadge"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionBadge"> | Date | string
 }
@@ -304,6 +328,8 @@ export type CompetitionBadgeCreateInput = {
   icon: string
   metric: string
   target: number
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -315,6 +341,8 @@ export type CompetitionBadgeUncheckedCreateInput = {
   icon: string
   metric: string
   target: number
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -326,6 +354,8 @@ export type CompetitionBadgeUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   metric?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +367,8 @@ export type CompetitionBadgeUncheckedUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   metric?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -348,6 +380,8 @@ export type CompetitionBadgeCreateManyInput = {
   icon: string
   metric: string
   target: number
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -359,6 +393,8 @@ export type CompetitionBadgeUpdateManyMutationInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   metric?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -370,6 +406,8 @@ export type CompetitionBadgeUncheckedUpdateManyInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   metric?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,6 +419,8 @@ export type CompetitionBadgeCountOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   metric?: Prisma.SortOrder
   target?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -396,6 +436,8 @@ export type CompetitionBadgeMaxOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   metric?: Prisma.SortOrder
   target?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -407,6 +449,8 @@ export type CompetitionBadgeMinOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   metric?: Prisma.SortOrder
   target?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,6 +468,8 @@ export type CompetitionBadgeSelect<ExtArgs extends runtime.Types.Extensions.Inte
   icon?: boolean
   metric?: boolean
   target?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionBadge"]>
@@ -435,6 +481,8 @@ export type CompetitionBadgeSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   icon?: boolean
   metric?: boolean
   target?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionBadge"]>
@@ -446,6 +494,8 @@ export type CompetitionBadgeSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   icon?: boolean
   metric?: boolean
   target?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionBadge"]>
@@ -457,11 +507,13 @@ export type CompetitionBadgeSelectScalar = {
   icon?: boolean
   metric?: boolean
   target?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompetitionBadgeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "icon" | "metric" | "target" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionBadge"]>
+export type CompetitionBadgeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "icon" | "metric" | "target" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionBadge"]>
 
 export type $CompetitionBadgePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionBadge"
@@ -473,6 +525,11 @@ export type $CompetitionBadgePayload<ExtArgs extends runtime.Types.Extensions.In
     icon: string
     metric: string
     target: number
+    /**
+     * Who created / last changed it (user ids; names resolved when read).
+     */
+    createdById: string | null
+    updatedById: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["competitionBadge"]>
@@ -904,6 +961,8 @@ export interface CompetitionBadgeFieldRefs {
   readonly icon: Prisma.FieldRef<"CompetitionBadge", 'String'>
   readonly metric: Prisma.FieldRef<"CompetitionBadge", 'String'>
   readonly target: Prisma.FieldRef<"CompetitionBadge", 'Float'>
+  readonly createdById: Prisma.FieldRef<"CompetitionBadge", 'String'>
+  readonly updatedById: Prisma.FieldRef<"CompetitionBadge", 'String'>
   readonly createdAt: Prisma.FieldRef<"CompetitionBadge", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CompetitionBadge", 'DateTime'>
 }

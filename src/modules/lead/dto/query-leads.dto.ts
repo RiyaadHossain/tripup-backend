@@ -26,6 +26,7 @@ export class QueryLeadsDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(500)
   limit?: number = 10;
 
   @IsOptional()
@@ -49,7 +50,9 @@ export class QueryLeadsDto {
 
   /** Filter by category of status: ACTION or RESULT */
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.toUpperCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.toUpperCase() : value,
+  )
   @IsEnum(['ACTION', 'RESULT'], {
     message: 'statusCategory must be either ACTION or RESULT',
   })
@@ -179,7 +182,9 @@ export class QueryLeadsDto {
   sortBy?: string;
 
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.toLowerCase() : value,
+  )
   @IsEnum(['asc', 'desc'])
   sortOrder?: 'asc' | 'desc' = 'desc';
 }

@@ -11,13 +11,14 @@
 export const APP_MODULES = [
   'dashboard',
   'leads',
+  /** READ → the Lead Pipeline page (also needs leads.read). */
+  'lead_pipeline',
   'services',
   'case_studies',
   'travel_insights',
   'guides',
   'video_sessions',
   'team_members',
-  'media',
   'analytics',
   'team_management',
   'settings',
@@ -29,12 +30,33 @@ export const APP_MODULES = [
   'departments',
   'designs',
   'competition',
+  /** Create / edit / delete competition badges (and award achievements by hand). */
+  /** The Teams page (READ) and managing competition teams. */
+  'teams',
+  'competition_badges',
+  /** Create / edit / delete organization milestones. */
+  'competition_milestones',
+  /** UPDATE → edit the scoring rules; CREATE → finalize monthly winners. */
+  'competition_scoring',
   'notifications',
+  /**
+   * Whole-database administration. Actions map to:
+   *   READ   → view the Data Management page and export the database
+   *   CREATE → seed permissions and predefined roles
+   *   DELETE → delete all data (keeps Super Admin accounts and permissions)
+   *   UPDATE → unused
+   */
+  'data_management',
 ] as const;
 
 export type AppModule = (typeof APP_MODULES)[number];
 
-export const PERMISSION_ACTIONS = ['READ', 'CREATE', 'UPDATE', 'DELETE'] as const;
+export const PERMISSION_ACTIONS = [
+  'READ',
+  'CREATE',
+  'UPDATE',
+  'DELETE',
+] as const;
 
 export type PermissionActionType = (typeof PERMISSION_ACTIONS)[number];
 

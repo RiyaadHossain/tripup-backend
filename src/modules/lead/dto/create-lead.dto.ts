@@ -2,6 +2,7 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   IsUrl,
@@ -10,7 +11,11 @@ import {
   Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { LeadStatus, LeadPriority, LeadSource } from 'generated/src/prisma/client';
+import {
+  LeadStatus,
+  LeadPriority,
+  LeadSource,
+} from 'generated/src/prisma/client';
 
 export class CreateLeadDto {
   @IsString()
@@ -121,6 +126,13 @@ export class CreateLeadDto {
   @IsOptional()
   @IsString()
   proposedService?: string;
+
+  /** Deal value in BDT when the lead converts (Team Competition revenue). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  dealValue?: number | null;
 
   /**
    * ID of user assigned to this lead

@@ -30,4 +30,3 @@ export enum MilestoneMetric {
   REVENUE = 'revenue',
   TASKS = 'tasks',
 }
-

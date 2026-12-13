@@ -34,7 +34,11 @@ export type CompetitionChallengeMinAggregateOutputType = {
   end: string | null
   archived: boolean | null
   active: boolean | null
+  winnerTeamId: string | null
+  completedAt: Date | null
   reward: string | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -49,7 +53,11 @@ export type CompetitionChallengeMaxAggregateOutputType = {
   end: string | null
   archived: boolean | null
   active: boolean | null
+  winnerTeamId: string | null
+  completedAt: Date | null
   reward: string | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -67,7 +75,11 @@ export type CompetitionChallengeCountAggregateOutputType = {
   rules: number
   archived: number
   active: number
+  winnerTeamId: number
+  completedAt: number
   reward: number
+  createdById: number
+  updatedById: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,7 +96,11 @@ export type CompetitionChallengeMinAggregateInputType = {
   end?: true
   archived?: true
   active?: true
+  winnerTeamId?: true
+  completedAt?: true
   reward?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -99,7 +115,11 @@ export type CompetitionChallengeMaxAggregateInputType = {
   end?: true
   archived?: true
   active?: true
+  winnerTeamId?: true
+  completedAt?: true
   reward?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,7 +137,11 @@ export type CompetitionChallengeCountAggregateInputType = {
   rules?: true
   archived?: true
   active?: true
+  winnerTeamId?: true
+  completedAt?: true
   reward?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -208,7 +232,11 @@ export type CompetitionChallengeGroupByOutputType = {
   rules: runtime.JsonValue
   archived: boolean
   active: boolean
+  winnerTeamId: string | null
+  completedAt: Date | null
   reward: string
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date
   updatedAt: Date
   _count: CompetitionChallengeCountAggregateOutputType | null
@@ -247,7 +275,11 @@ export type CompetitionChallengeWhereInput = {
   rules?: Prisma.JsonFilter<"CompetitionChallenge">
   archived?: Prisma.BoolFilter<"CompetitionChallenge"> | boolean
   active?: Prisma.BoolFilter<"CompetitionChallenge"> | boolean
+  winnerTeamId?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"CompetitionChallenge"> | Date | string | null
   reward?: Prisma.StringFilter<"CompetitionChallenge"> | string
+  createdById?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionChallenge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionChallenge"> | Date | string
 }
@@ -265,7 +297,11 @@ export type CompetitionChallengeOrderByWithRelationInput = {
   rules?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  winnerTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reward?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -286,7 +322,11 @@ export type CompetitionChallengeWhereUniqueInput = Prisma.AtLeast<{
   rules?: Prisma.JsonFilter<"CompetitionChallenge">
   archived?: Prisma.BoolFilter<"CompetitionChallenge"> | boolean
   active?: Prisma.BoolFilter<"CompetitionChallenge"> | boolean
+  winnerTeamId?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"CompetitionChallenge"> | Date | string | null
   reward?: Prisma.StringFilter<"CompetitionChallenge"> | string
+  createdById?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"CompetitionChallenge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompetitionChallenge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CompetitionChallenge"> | Date | string
 }, "id">
@@ -304,7 +344,11 @@ export type CompetitionChallengeOrderByWithAggregationInput = {
   rules?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  winnerTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reward?: Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompetitionChallengeCountOrderByAggregateInput
@@ -328,7 +372,11 @@ export type CompetitionChallengeScalarWhereWithAggregatesInput = {
   rules?: Prisma.JsonWithAggregatesFilter<"CompetitionChallenge">
   archived?: Prisma.BoolWithAggregatesFilter<"CompetitionChallenge"> | boolean
   active?: Prisma.BoolWithAggregatesFilter<"CompetitionChallenge"> | boolean
+  winnerTeamId?: Prisma.StringNullableWithAggregatesFilter<"CompetitionChallenge"> | string | null
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CompetitionChallenge"> | Date | string | null
   reward?: Prisma.StringWithAggregatesFilter<"CompetitionChallenge"> | string
+  createdById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionChallenge"> | string | null
+  updatedById?: Prisma.StringNullableWithAggregatesFilter<"CompetitionChallenge"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionChallenge"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CompetitionChallenge"> | Date | string
 }
@@ -346,7 +394,11 @@ export type CompetitionChallengeCreateInput = {
   rules: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: boolean
   active?: boolean
+  winnerTeamId?: string | null
+  completedAt?: Date | string | null
   reward?: string
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -364,7 +416,11 @@ export type CompetitionChallengeUncheckedCreateInput = {
   rules: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: boolean
   active?: boolean
+  winnerTeamId?: string | null
+  completedAt?: Date | string | null
   reward?: string
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -382,7 +438,11 @@ export type CompetitionChallengeUpdateInput = {
   rules?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  winnerTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reward?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -400,7 +460,11 @@ export type CompetitionChallengeUncheckedUpdateInput = {
   rules?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  winnerTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reward?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -418,7 +482,11 @@ export type CompetitionChallengeCreateManyInput = {
   rules: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: boolean
   active?: boolean
+  winnerTeamId?: string | null
+  completedAt?: Date | string | null
   reward?: string
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -436,7 +504,11 @@ export type CompetitionChallengeUpdateManyMutationInput = {
   rules?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  winnerTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reward?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -454,7 +526,11 @@ export type CompetitionChallengeUncheckedUpdateManyInput = {
   rules?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  winnerTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reward?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -472,7 +548,11 @@ export type CompetitionChallengeCountOrderByAggregateInput = {
   rules?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  winnerTeamId?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   reward?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -487,7 +567,11 @@ export type CompetitionChallengeMaxOrderByAggregateInput = {
   end?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  winnerTeamId?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   reward?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -502,7 +586,11 @@ export type CompetitionChallengeMinOrderByAggregateInput = {
   end?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  winnerTeamId?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   reward?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -531,7 +619,11 @@ export type CompetitionChallengeSelect<ExtArgs extends runtime.Types.Extensions.
   rules?: boolean
   archived?: boolean
   active?: boolean
+  winnerTeamId?: boolean
+  completedAt?: boolean
   reward?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionChallenge"]>
@@ -549,7 +641,11 @@ export type CompetitionChallengeSelectCreateManyAndReturn<ExtArgs extends runtim
   rules?: boolean
   archived?: boolean
   active?: boolean
+  winnerTeamId?: boolean
+  completedAt?: boolean
   reward?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionChallenge"]>
@@ -567,7 +663,11 @@ export type CompetitionChallengeSelectUpdateManyAndReturn<ExtArgs extends runtim
   rules?: boolean
   archived?: boolean
   active?: boolean
+  winnerTeamId?: boolean
+  completedAt?: boolean
   reward?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["competitionChallenge"]>
@@ -585,12 +685,16 @@ export type CompetitionChallengeSelectScalar = {
   rules?: boolean
   archived?: boolean
   active?: boolean
+  winnerTeamId?: boolean
+  completedAt?: boolean
   reward?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompetitionChallengeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "type" | "cadence" | "start" | "end" | "teamIds" | "targets" | "rules" | "archived" | "active" | "reward" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionChallenge"]>
+export type CompetitionChallengeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "type" | "cadence" | "start" | "end" | "teamIds" | "targets" | "rules" | "archived" | "active" | "winnerTeamId" | "completedAt" | "reward" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["competitionChallenge"]>
 
 export type $CompetitionChallengePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CompetitionChallenge"
@@ -608,7 +712,17 @@ export type $CompetitionChallengePayload<ExtArgs extends runtime.Types.Extension
     rules: runtime.JsonValue
     archived: boolean
     active: boolean
+    /**
+     * Set when the challenge has ended and its winner was awarded.
+     */
+    winnerTeamId: string | null
+    completedAt: Date | null
     reward: string
+    /**
+     * Who created / last changed it (user ids; names resolved when read).
+     */
+    createdById: string | null
+    updatedById: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["competitionChallenge"]>
@@ -1046,7 +1160,11 @@ export interface CompetitionChallengeFieldRefs {
   readonly rules: Prisma.FieldRef<"CompetitionChallenge", 'Json'>
   readonly archived: Prisma.FieldRef<"CompetitionChallenge", 'Boolean'>
   readonly active: Prisma.FieldRef<"CompetitionChallenge", 'Boolean'>
+  readonly winnerTeamId: Prisma.FieldRef<"CompetitionChallenge", 'String'>
+  readonly completedAt: Prisma.FieldRef<"CompetitionChallenge", 'DateTime'>
   readonly reward: Prisma.FieldRef<"CompetitionChallenge", 'String'>
+  readonly createdById: Prisma.FieldRef<"CompetitionChallenge", 'String'>
+  readonly updatedById: Prisma.FieldRef<"CompetitionChallenge", 'String'>
   readonly createdAt: Prisma.FieldRef<"CompetitionChallenge", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CompetitionChallenge", 'DateTime'>
 }
