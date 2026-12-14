@@ -68,5 +68,16 @@ export type PermissionActionType = (typeof PERMISSION_ACTIONS)[number];
 export const perm = (module: string, action: string): string =>
   `${module}.${action.toLowerCase()}`;
 
+/**
+ * Every role always holds these: viewing (and marking read) one's own
+ * notifications and viewing departments. Role create/update add them back.
+ */
+export const BASELINE_PERMISSIONS: ReadonlyArray<
+  readonly [AppModule, PermissionActionType]
+> = [
+  ['notifications', 'READ'],
+  ['departments', 'READ'],
+];
+
 /** The name of the protected Super Admin role. Centralised to avoid typos. */
 export const SUPER_ADMIN_ROLE = 'Super Admin';

@@ -24,6 +24,7 @@ import {
   mapLegacyStatus,
 } from '../constants/lead-status.constant';
 import { calculateLeadCompleteness } from '../utils/lead-completeness.util';
+import { assertLeadAccess, leadAccess, LeadActor } from '../utils/lead-access.util';
 
 @Injectable()
 export class LeadsService {
@@ -357,12 +358,18 @@ export class LeadsService {
   // ---------------------------------------------------------------------------
   // Update Lead
   // ---------------------------------------------------------------------------
-  async update(id: string, dto: UpdateLeadDto, userId?: string) {
+  async update(
+    id: string,
+    dto: UpdateLeadDto,
+    userId?: string,
+    actor?: LeadActor,
+  ) {
     const existing = await this.repository.findById(id, false);
 
     if (!existing) {
       throw new NotFoundException('Lead not found');
     }
+    assertLeadAccess(existing, actor, 'canEdit');
 
     // 1. Rating validation
     if (dto.strength !== undefined && (dto.strength < 1 || dto.strength > 5)) {
@@ -512,12 +519,18 @@ export class LeadsService {
   // ---------------------------------------------------------------------------
   // Assign Lead to User
   // ---------------------------------------------------------------------------
-  async assign(id: string, dto: AssignLeadDto, userId?: string) {
+  async assign(
+    id: string,
+    dto: AssignLeadDto,
+    userId?: string,
+    actor?: LeadActor,
+  ) {
     const existing = await this.repository.findById(id, false);
 
     if (!existing) {
       throw new NotFoundException('Lead not found');
     }
+    assertLeadAccess(existing, actor, 'canEdit');
 
     const assignedToId = dto.assignedToId || null;
     const now = new Date();
@@ -567,11 +580,13 @@ export class LeadsService {
     leadId: string,
     dto: CreateLeadActivityDto,
     userId?: string,
+    actor?: LeadActor,
   ) {
     const lead = await this.repository.findById(leadId, false);
     if (!lead) {
       throw new NotFoundException('Lead not found');
     }
+    assertLeadAccess(lead, actor, 'canEdit');
 
     const now = new Date();
 
@@ -630,12 +645,13 @@ export class LeadsService {
   // ---------------------------------------------------------------------------
   // Delete Lead
   // ---------------------------------------------------------------------------
-  async remove(id: string, userId?: string) {
+  async remove(id: string, userId?: string, actor?: LeadActor) {
     const existing = await this.repository.findById(id, false);
 
     if (!existing) {
       throw new NotFoundException('Lead not found');
     }
+    assertLeadAccess(existing, actor, 'canDelete');
 
     this.activityService.log('DELETE', 'leads', userId, {
       id: existing.id,
@@ -653,7 +669,15 @@ export class LeadsService {
     return this.repository.delete(id);
   }
 
-  async removeMany(ids: string[], userId?: string) {
+  async removeMany(ids: string[], userId?: string, actor?: LeadActor) {
+    // Without leads.delete every lead in the batch must be one the actor added.
+    if (actor && !leadAccess({ addedById: null }, actor).canDelete) {
+      const leads = await this.repository.findMany({
+        where: { id: { in: ids } },
+        select: { addedById: true },
+      });
+      for (const lead of leads) assertLeadAccess(lead, actor, 'canDelete');
+    }
     this.activityService.log('DELETE', 'leads', userId, null);
     return this.repository.deleteMany(ids);
   }

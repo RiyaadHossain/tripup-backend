@@ -26,6 +26,7 @@ import { BulkDeleteLeadsDto } from '../dto/bulk-delete-leads.dto';
 import { UploadLeadsDto } from '../dto/upload-leads.dto';
 import { CreateLeadActivityDto } from '../dto/create-lead-activity.dto';
 import { AssignLeadDto } from '../dto/assign-lead.dto';
+import type { JwtPayload } from 'src/modules/auth/interfaces/jwt-payload.interface';
 
 @UseGuards(JwtAuthGuard, PermissionGuard)
 @Controller('admin/leads')
@@ -64,34 +65,35 @@ export class AdminLeadsController {
     return this.service.findOne(id);
   }
 
+  /** leads.update edits any lead; a lead's creator (with leads.create) edits their own. */
   @Patch(':id')
-  @Permission(perm('leads', 'UPDATE'))
+  @Permission(perm('leads', 'READ'))
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateLeadDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.update(id, dto, userId);
+    return this.service.update(id, dto, user.sub, user);
   }
 
   @Patch(':id/assign')
-  @Permission(perm('leads', 'UPDATE'))
+  @Permission(perm('leads', 'READ'))
   async assign(
     @Param('id') id: string,
     @Body() dto: AssignLeadDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.assign(id, dto, userId);
+    return this.service.assign(id, dto, user.sub, user);
   }
 
   @Post(':id/activities')
-  @Permission(perm('leads', 'UPDATE'))
+  @Permission(perm('leads', 'READ'))
   async addActivity(
     @Param('id') id: string,
     @Body() dto: CreateLeadActivityDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.addActivity(id, dto, userId);
+    return this.service.addActivity(id, dto, user.sub, user);
   }
 
   @Get(':id/activities')
@@ -105,21 +107,22 @@ export class AdminLeadsController {
     return this.service.getActivities(id, { order, page, limit });
   }
 
+  /** leads.delete deletes any lead; a lead's creator (with leads.create) deletes their own. */
   @Delete(':id')
-  @Permission(perm('leads', 'DELETE'))
+  @Permission(perm('leads', 'READ'))
   async remove(
     @Param('id') id: string,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.remove(id, userId);
+    return this.service.remove(id, user.sub, user);
   }
 
   @Delete()
-  @Permission(perm('leads', 'DELETE'))
+  @Permission(perm('leads', 'READ'))
   async removeMany(
     @Body() dto: BulkDeleteLeadsDto,
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.removeMany(dto.ids, userId);
+    return this.service.removeMany(dto.ids, user.sub, user);
   }
 }

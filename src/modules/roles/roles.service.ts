@@ -5,7 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma/prisma.service';
-import { SUPER_ADMIN_ROLE } from 'src/common/constants/permissions.constant';
+import {
+  BASELINE_PERMISSIONS,
+  SUPER_ADMIN_ROLE,
+} from 'src/common/constants/permissions.constant';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { UserActivityService } from 'src/modules/user-activity/user-activity.service';
@@ -29,6 +32,20 @@ export class RolesService {
   // Create
   // ---------------------------------------------------------------------------
 
+  /** The given permission ids plus BASELINE_PERMISSIONS, deduplicated. */
+  private async withBaseline(ids: string[]): Promise<string[]> {
+    const baseline = await this.prisma.permission.findMany({
+      where: {
+        OR: BASELINE_PERMISSIONS.map(([module, action]) => ({
+          module,
+          action,
+        })),
+      },
+      select: { id: true },
+    });
+    return [...new Set([...ids, ...baseline.map((p) => p.id)])];
+  }
+
   async create(dto: CreateRoleDto, userId: string) {
     const existing = await this.prisma.role.findUnique({
       where: { name: dto.name },
@@ -38,7 +55,7 @@ export class RolesService {
       throw new ConflictException(`Role "${dto.name}" already exists`);
     }
 
-    const permissionIds = [...new Set(dto.permissionIds ?? [])];
+    const permissionIds = await this.withBaseline(dto.permissionIds ?? []);
     const role = await this.prisma.$transaction(
       async (tx) => {
         const created = await tx.role.create({
@@ -127,7 +144,9 @@ export class RolesService {
     // one statement each (not one insert per permission), so the transaction
     // stays short even when the server is far from the database.
     const permissionIds =
-      dto.permissionIds !== undefined ? [...new Set(dto.permissionIds)] : null;
+      dto.permissionIds !== undefined
+        ? await this.withBaseline(dto.permissionIds)
+        : null;
     const updated = await this.prisma.$transaction(
       async (tx) => {
         await tx.role.update({
