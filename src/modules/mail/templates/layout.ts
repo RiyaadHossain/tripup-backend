@@ -50,15 +50,15 @@ export function esc(value: string | number | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
+/** The admin panel (frontend). Every link in an email points here. */
+export const ADMIN_APP_URL = 'https://admin-tripup-studio.vercel.app';
+
 /**
- * The admin panel's base URL (FRONTEND_URL in .env), without a trailing
- * slash. Every link in an email points here.
+ * A link into the admin panel. Fixed in code on purpose: an old FRONTEND_URL
+ * environment value (e.g. the Lovable preview) must not redirect email links.
  */
 export function adminUrl(path = ''): string {
-  const base = (
-    process.env.FRONTEND_URL || 'https://admin-tripup-studio.vercel.app'
-  ).replace(/\/+$/, '');
-  return `${base}${path}`;
+  return `${ADMIN_APP_URL}${path}`;
 }
 
 export interface RenderedEmail {
