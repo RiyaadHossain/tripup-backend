@@ -1,9 +1,15 @@
 import {
+  Body,
   Controller,
+  HttpCode,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
+import { CloudinaryService } from '../services/storage/couldinary.storage';
+import { UploadSignatureDto } from '../dto/upload-signature.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { UploadsService } from '../services/uploads.service';
@@ -11,7 +17,22 @@ import { imageFileFilter } from '../utils/file-filter.util';
 
 @Controller('uploads')
 export class UploadsController {
-  constructor(private readonly uploadsService: UploadsService) {}
+  constructor(
+    private readonly uploadsService: UploadsService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
+
+  /** Signature for a direct browser upload into the folder for `kind`. */
+  @Post('signature')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  sign(@Body() dto: UploadSignatureDto) {
+    return {
+      success: true,
+      message: 'Upload signature created',
+      data: this.cloudinaryService.signUpload(dto.kind),
+    };
+  }
 
   @Post('image')
   @UseInterceptors(

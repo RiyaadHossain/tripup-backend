@@ -1,5 +1,9 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
+import {
+  type UploadKind,
+  uploadFolderFor,
+} from '../../constants/upload-folders.constant';
 import { buildUploadFilename } from '../../utils/file-name.util';
 import {
   createUploadFormData,
@@ -23,6 +27,31 @@ export class CloudinaryService {
       api_key: process.env.CLOUDINARY_API_KEY,
       api_secret: process.env.CLOUDINARY_API_SECRET,
     });
+  }
+
+  /**
+   * Signs a direct browser-to-Cloudinary upload into the folder for `kind`.
+   * The secret stays on the server; the browser only gets a one-off
+   * signature that is valid for this folder and timestamp.
+   */
+  signUpload(kind: UploadKind) {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+    if (!cloudName || !apiKey || !apiSecret)
+      throw new InternalServerErrorException(
+        'Cloudinary is not configured properly',
+      );
+
+    const folder = uploadFolderFor(kind);
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = cloudinary.utils.api_sign_request(
+      { folder, timestamp },
+      apiSecret,
+    );
+
+    return { cloudName, apiKey, folder, timestamp, signature };
   }
 
   async uploadFile(file: UploadedLocalFile, folder: string) {
