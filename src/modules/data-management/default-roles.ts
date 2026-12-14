@@ -140,6 +140,7 @@ const ROLES: DefaultRole[] = [
           'milestones',
           'competition',
           'teams',
+          'lead_pipeline',
         ],
         ['READ'],
       ),

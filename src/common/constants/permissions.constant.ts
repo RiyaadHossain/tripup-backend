@@ -70,13 +70,15 @@ export const perm = (module: string, action: string): string =>
 
 /**
  * Every role always holds these: viewing (and marking read) one's own
- * notifications and viewing departments. Role create/update add them back.
+ * notifications, viewing departments, and viewing tasks (which lets anyone
+ * comment and move the tasks assigned to them). Role create/update add them back.
  */
 export const BASELINE_PERMISSIONS: ReadonlyArray<
   readonly [AppModule, PermissionActionType]
 > = [
   ['notifications', 'READ'],
   ['departments', 'READ'],
+  ['tasks', 'READ'],
 ];
 
 /** The name of the protected Super Admin role. Centralised to avoid typos. */
