@@ -30,7 +30,7 @@ export class UploadsController {
     return {
       success: true,
       message: 'Upload signature created',
-      data: this.cloudinaryService.signUpload(dto.kind),
+      data: this.cloudinaryService.signUpload(dto.kind, dto.image),
     };
   }
 

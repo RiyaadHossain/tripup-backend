@@ -21,3 +21,24 @@ export const UPLOAD_KINDS = Object.keys(UPLOAD_FOLDERS) as UploadKind[];
 
 export const uploadFolderFor = (kind: UploadKind) =>
   `${UPLOAD_ROOT_FOLDER}/${UPLOAD_FOLDERS[kind]}`;
+
+/** Longest edge, in pixels, an uploaded image of each kind is stored at. */
+export const UPLOAD_MAX_DIMENSION: Record<UploadKind, number> = {
+  profiles: 512,
+  team: 800,
+  'travel-insights': 2000,
+  content: 1600,
+  designs: 2400,
+  tasks: 1920,
+  expenses: 1920,
+};
+
+/**
+ * Cloudinary incoming transformation for images: shrink to the kind's
+ * longest edge (never enlarge) and re-encode at good automatic quality, so
+ * the stored original is already compressed.
+ */
+export const imageTransformationFor = (kind: UploadKind) => {
+  const max = UPLOAD_MAX_DIMENSION[kind];
+  return `c_limit,h_${max},w_${max}/q_auto:good`;
+};

@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
 import {
+  imageTransformationFor,
   type UploadKind,
   uploadFolderFor,
 } from '../../constants/upload-folders.constant';
@@ -34,7 +35,7 @@ export class CloudinaryService {
    * The secret stays on the server; the browser only gets a one-off
    * signature that is valid for this folder and timestamp.
    */
-  signUpload(kind: UploadKind) {
+  signUpload(kind: UploadKind, image = false) {
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -46,12 +47,15 @@ export class CloudinaryService {
 
     const folder = uploadFolderFor(kind);
     const timestamp = Math.floor(Date.now() / 1000);
+    // Images get an incoming transformation so the stored file is already
+    // resized and compressed; other files (PDFs, documents) are kept as-is.
+    const transformation = image ? imageTransformationFor(kind) : undefined;
     const signature = cloudinary.utils.api_sign_request(
-      { folder, timestamp },
+      { folder, timestamp, ...(transformation && { transformation }) },
       apiSecret,
     );
 
-    return { cloudName, apiKey, folder, timestamp, signature };
+    return { cloudName, apiKey, folder, timestamp, signature, transformation };
   }
 
   async uploadFile(file: UploadedLocalFile, folder: string) {

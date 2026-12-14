@@ -1,4 +1,4 @@
-import { IsIn } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import {
   UPLOAD_KINDS,
   type UploadKind,
@@ -9,4 +9,9 @@ export class UploadSignatureDto {
     message: `kind must be one of: ${UPLOAD_KINDS.join(', ')}`,
   })
   kind: UploadKind;
+
+  /** True when the file is an image, so it is resized and compressed on arrival. */
+  @IsOptional()
+  @IsBoolean()
+  image?: boolean;
 }
