@@ -6,7 +6,7 @@ import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { MemberPerformanceQueryDto } from './dto/member-performance-query.dto';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const STREAK_LOOKBACK_DAYS = 400;
+export const STREAK_LOOKBACK_DAYS = 400;
 
 /** Lead activity types that represent hands-on outreach by the member. */
 const OUTREACH_TYPES = new Set([
@@ -410,21 +410,21 @@ export class MemberPerformanceService {
 // Date helpers (all keys are YYYY-MM-DD in the viewer's local calendar)
 // ---------------------------------------------------------------------------
 
-function dayKey(d: Date, tzOffsetMin: number): string {
+export function dayKey(d: Date, tzOffsetMin: number): string {
   return new Date(d.getTime() + tzOffsetMin * 60000).toISOString().slice(0, 10);
 }
 
-function shiftKey(key: string, deltaDays: number): string {
+export function shiftKey(key: string, deltaDays: number): string {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d) + deltaDays * DAY_MS).toISOString().slice(0, 10);
 }
 
-function localMidnightUtc(key: string, tzOffsetMin: number, deltaDays = 0): Date {
+export function localMidnightUtc(key: string, tzOffsetMin: number, deltaDays = 0): Date {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d) + deltaDays * DAY_MS - tzOffsetMin * 60000);
 }
 
-function streaks(active: Set<string>, todayKey: string) {
+export function streaks(active: Set<string>, todayKey: string) {
   // Current streak may start today or yesterday (today isn't over yet).
   let current = 0;
   let cursor = active.has(todayKey) ? todayKey : shiftKey(todayKey, -1);

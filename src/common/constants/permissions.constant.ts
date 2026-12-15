@@ -9,7 +9,13 @@
  */
 
 export const APP_MODULES = [
+  /** READ → the personal dashboard (own tasks, streak, contributions). */
   'dashboard',
+  /**
+   * READ → the company-wide dashboard: every lead, cost, task and team
+   * figure. Sensitive, so only leadership roles get it.
+   */
+  'dashboard_overview',
   'leads',
   /** READ → the Lead Pipeline page (also needs leads.read). */
   'lead_pipeline',

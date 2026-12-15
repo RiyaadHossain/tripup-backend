@@ -89,7 +89,7 @@ const ROLES: DefaultRole[] = [
     description:
       'Leads the sales team: full control of leads, tasks, milestones, departments and the team competition; sends announcements and reviews member activity.',
     permissions: [
-      ...grant(['dashboard', 'lead_pipeline'], ['READ']),
+      ...grant(['dashboard', 'dashboard_overview', 'lead_pipeline'], ['READ']),
       ...grant(['notifications'], ['READ', 'CREATE']),
       ...grant(
         [

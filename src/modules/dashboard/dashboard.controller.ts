@@ -4,21 +4,42 @@ import { PermissionGuard } from 'src/common/guards/permission.guard';
 import { Permission } from 'src/common/decorators/permission.decorator';
 import { perm } from 'src/common/constants/permissions.constant';
 import { DashboardService } from './dashboard.service';
+import { PersonalDashboardService } from './personal-dashboard.service';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { MemberPerformanceQueryDto } from 'src/modules/users/dto/member-performance-query.dto';
 import { DashboardQueryDto } from './dto/dashboard-query.dto';
 import { TrendQueryDto } from './dto/trend-query.dto';
 
 /**
  * Read-only Admin Dashboard analytics controller.
  *
- * All endpoints require a valid JWT Bearer token and the
- * `dashboard.read` permission (or Super Admin role).
+ * Company-wide endpoints require `dashboard_overview.read` (or Super Admin);
+ * the personal dashboard (`/me`) only needs `dashboard.read`.
  *
  * Base path: /api/v1/admin/dashboard
  */
 @UseGuards(JwtAuthGuard, PermissionGuard)
 @Controller('admin/dashboard')
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly personalDashboard: PersonalDashboardService,
+  ) {}
+
+  /**
+   * GET /admin/dashboard/me?tzOffset=360
+   *
+   * The signed-in member's own dashboard: tasks, streak, contributions,
+   * recent activity and their place on the team streak leaderboard.
+   */
+  @Get('me')
+  @Permission(perm('dashboard', 'READ'))
+  async getMine(
+    @CurrentUser('sub') userId: string,
+    @Query() query: MemberPerformanceQueryDto,
+  ) {
+    return this.personalDashboard.getMine(userId, query.tzOffset);
+  }
 
   /**
    * GET /admin/dashboard/overview
@@ -31,7 +52,7 @@ export class DashboardController {
    *   to   (ISO date) — end of date range for time-sensitive metrics
    */
   @Get('overview')
-  @Permission(perm('dashboard', 'READ'))
+  @Permission(perm('dashboard_overview', 'READ'))
   async getOverview(@Query() query: DashboardQueryDto) {
     return this.dashboardService.getOverview(query);
   }
@@ -50,7 +71,7 @@ export class DashboardController {
    *   6m / 1y  → monthly
    */
   @Get('leads/trend')
-  @Permission(perm('dashboard', 'READ'))
+  @Permission(perm('dashboard_overview', 'READ'))
   async getLeadTrend(@Query() query: TrendQueryDto) {
     return this.dashboardService.getLeadTrend(query);
   }
@@ -64,7 +85,7 @@ export class DashboardController {
    *   period — '7d' | '30d' | '90d' | '6m' | '1y'  (default: 30d)
    */
   @Get('financials/trend')
-  @Permission(perm('dashboard', 'READ'))
+  @Permission(perm('dashboard_overview', 'READ'))
   async getFinancialTrend(@Query() query: TrendQueryDto) {
     return this.dashboardService.getFinancialTrend(query);
   }

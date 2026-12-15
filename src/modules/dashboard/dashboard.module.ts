@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from 'src/modules/auth/auth.module';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { PersonalDashboardService } from './personal-dashboard.service';
+import { MemberPerformanceService } from 'src/modules/users/member-performance.service';
 
 /**
  * Self-contained read-only analytics module.
@@ -14,6 +16,6 @@ import { DashboardService } from './dashboard.service';
 @Module({
   imports: [AuthModule],
   controllers: [DashboardController],
-  providers: [DashboardService],
+  providers: [DashboardService, PersonalDashboardService, MemberPerformanceService],
 })
 export class DashboardModule {}
