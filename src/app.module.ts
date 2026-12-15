@@ -17,6 +17,7 @@ import { PermissionsModule } from './modules/permissions/permissions.module';
 // Content modules
 import { TeamMembersModule } from './modules/team-members/team-members.module';
 import { TestimonialsModule } from './modules/testimonials/testimonials.module';
+import { SiteSettingsModule } from './modules/site-settings/site-settings.module';
 import { TravelInsightModule } from './modules/travel-insight/travel-insight.module';
 import { TravelServiceModule } from './modules/travel-service/travel-service.module';
 import { CaseStudiesModule } from './modules/case-studies/case-studies.module';
@@ -48,6 +49,7 @@ import { DataManagementModule } from './modules/data-management/data-management.
     // Content & feature modules
     TeamMembersModule,
     TestimonialsModule,
+    SiteSettingsModule,
     TravelInsightModule,
     TravelServiceModule,
     CaseStudiesModule,

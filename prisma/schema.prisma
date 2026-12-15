@@ -944,3 +944,13 @@ model Notification {
   @@map("notifications")
 }
 
+/// Website-wide settings edited in the admin (SEO, contact details, social
+/// links, contact page copy). One row per key; the website reads "website".
+model SiteSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+
+  @@map("site_settings")
+}
