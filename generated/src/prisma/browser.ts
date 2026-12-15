@@ -192,3 +192,9 @@ export type CompetitionMonthlyWinners = Prisma.CompetitionMonthlyWinnersModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model SiteSetting
+ * Website-wide settings edited in the admin (SEO, contact details, social
+ * links, contact page copy). One row per key; the website reads "website".
+ */
+export type SiteSetting = Prisma.SiteSettingModel

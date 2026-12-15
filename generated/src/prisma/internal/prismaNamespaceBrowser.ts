@@ -84,7 +84,8 @@ export const ModelName = {
   CompetitionAchievement: 'CompetitionAchievement',
   CompetitionMilestone: 'CompetitionMilestone',
   CompetitionMonthlyWinners: 'CompetitionMonthlyWinners',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  SiteSetting: 'SiteSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -683,6 +684,16 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const SiteSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt',
+  updatedById: 'updatedById'
+} as const
+
+export type SiteSettingScalarFieldEnum = (typeof SiteSettingScalarFieldEnum)[keyof typeof SiteSettingScalarFieldEnum]
 
 
 export const SortOrder = {
