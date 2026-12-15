@@ -113,7 +113,8 @@ export class PersonalDashboardService {
   /**
    * Current activity streak for every member (consecutive days with any
    * recorded action or sign-in, up to today or yesterday), ranked longest
-   * first. Ties share a rank; the longest-ever streak breaks display order.
+   * first. Every row gets its own place (1, 2, 3…): ties go to the longer
+   * best-ever streak, then to more active days overall, then by name.
    */
   private async streakLeaderboard(
     todayKey: string,
@@ -158,6 +159,7 @@ export class PersonalDashboardService {
         role: u.role?.name ?? null,
         currentStreak: current,
         longestStreak: longest,
+        activeDays: daysByUser.get(u.id)?.size ?? 0,
       };
     });
 
@@ -165,13 +167,14 @@ export class PersonalDashboardService {
       (a, b) =>
         b.currentStreak - a.currentStreak ||
         b.longestStreak - a.longestStreak ||
+        b.activeDays - a.activeDays ||
         a.name.localeCompare(b.name),
     );
 
-    return entries.map((e) => ({
-      ...e,
-      rank:
-        entries.filter((o) => o.currentStreak > e.currentStreak).length + 1,
-    }));
+    return entries.map((e, i) => {
+      const entry: Partial<typeof e> = { ...e };
+      delete entry.activeDays;
+      return { ...(entry as Omit<typeof e, 'activeDays'>), rank: i + 1 };
+    });
   }
 }
