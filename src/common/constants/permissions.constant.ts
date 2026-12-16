@@ -46,6 +46,12 @@ export const APP_MODULES = [
   'competition_scoring',
   'notifications',
   /**
+   * The daily content tracker. READ → view it (everyone); CREATE → log one's
+   * own uploads; UPDATE → manage platforms and milestone content targets and
+   * edit anyone's uploads; DELETE → remove anyone's uploads and platforms.
+   */
+  'content_tracker',
+  /**
    * Whole-database administration. Actions map to:
    *   READ   → view the Data Management page and export the database
    *   CREATE → seed permissions and predefined roles
@@ -85,6 +91,7 @@ export const BASELINE_PERMISSIONS: ReadonlyArray<
   ['notifications', 'READ'],
   ['departments', 'READ'],
   ['tasks', 'READ'],
+  ['content_tracker', 'READ'],
 ];
 
 /** The name of the protected Super Admin role. Centralised to avoid typos. */

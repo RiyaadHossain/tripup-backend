@@ -154,6 +154,7 @@ const ROLES: DefaultRole[] = [
     permissions: [
       ...grant(['dashboard', 'analytics', 'teams'], ['READ']),
       ...grant(CONTENT_MODULES, CRUD),
+      ...grant(['content_tracker'], CRUD),
     ],
   },
   {
@@ -175,6 +176,7 @@ const ROLES: DefaultRole[] = [
         ['READ'],
       ),
       ...grant(CONTENT_MODULES, ['READ', 'CREATE', 'UPDATE']),
+      ...grant(['content_tracker'], ['READ', 'CREATE']),
     ],
   },
   {

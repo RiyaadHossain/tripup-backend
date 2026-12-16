@@ -85,7 +85,10 @@ export const ModelName = {
   CompetitionMilestone: 'CompetitionMilestone',
   CompetitionMonthlyWinners: 'CompetitionMonthlyWinners',
   Notification: 'Notification',
-  SiteSetting: 'SiteSetting'
+  SiteSetting: 'SiteSetting',
+  ContentPlatform: 'ContentPlatform',
+  ContentEntry: 'ContentEntry',
+  MilestoneContentTarget: 'MilestoneContentTarget'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -694,6 +697,46 @@ export const SiteSettingScalarFieldEnum = {
 } as const
 
 export type SiteSettingScalarFieldEnum = (typeof SiteSettingScalarFieldEnum)[keyof typeof SiteSettingScalarFieldEnum]
+
+
+export const ContentPlatformScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  icon: 'icon',
+  color: 'color',
+  dailyTarget: 'dailyTarget',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentPlatformScalarFieldEnum = (typeof ContentPlatformScalarFieldEnum)[keyof typeof ContentPlatformScalarFieldEnum]
+
+
+export const ContentEntryScalarFieldEnum = {
+  id: 'id',
+  date: 'date',
+  quantity: 'quantity',
+  links: 'links',
+  note: 'note',
+  platformId: 'platformId',
+  userId: 'userId',
+  milestoneId: 'milestoneId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentEntryScalarFieldEnum = (typeof ContentEntryScalarFieldEnum)[keyof typeof ContentEntryScalarFieldEnum]
+
+
+export const MilestoneContentTargetScalarFieldEnum = {
+  milestoneId: 'milestoneId',
+  platformId: 'platformId',
+  target: 'target'
+} as const
+
+export type MilestoneContentTargetScalarFieldEnum = (typeof MilestoneContentTargetScalarFieldEnum)[keyof typeof MilestoneContentTargetScalarFieldEnum]
 
 
 export const SortOrder = {

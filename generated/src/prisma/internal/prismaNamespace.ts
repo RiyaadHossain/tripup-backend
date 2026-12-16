@@ -418,7 +418,10 @@ export const ModelName = {
   CompetitionMilestone: 'CompetitionMilestone',
   CompetitionMonthlyWinners: 'CompetitionMonthlyWinners',
   Notification: 'Notification',
-  SiteSetting: 'SiteSetting'
+  SiteSetting: 'SiteSetting',
+  ContentPlatform: 'ContentPlatform',
+  ContentEntry: 'ContentEntry',
+  MilestoneContentTarget: 'MilestoneContentTarget'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "rolePermission" | "teamMember" | "testimonial" | "travelInsight" | "travelInsightCategory" | "travelService" | "serviceCategory" | "caseStudy" | "caseStudyCategory" | "playbook" | "playbookType" | "playbookCategory" | "lead" | "leadActivity" | "expense" | "department" | "milestone" | "task" | "taskAssignee" | "taskComment" | "userActivity" | "design" | "competitionTeam" | "competitionScoringRules" | "competitionChallenge" | "competitionPerformance" | "competitionBadge" | "competitionAchievement" | "competitionMilestone" | "competitionMonthlyWinners" | "notification" | "siteSetting"
+    modelProps: "user" | "role" | "permission" | "rolePermission" | "teamMember" | "testimonial" | "travelInsight" | "travelInsightCategory" | "travelService" | "serviceCategory" | "caseStudy" | "caseStudyCategory" | "playbook" | "playbookType" | "playbookCategory" | "lead" | "leadActivity" | "expense" | "department" | "milestone" | "task" | "taskAssignee" | "taskComment" | "userActivity" | "design" | "competitionTeam" | "competitionScoringRules" | "competitionChallenge" | "competitionPerformance" | "competitionBadge" | "competitionAchievement" | "competitionMilestone" | "competitionMonthlyWinners" | "notification" | "siteSetting" | "contentPlatform" | "contentEntry" | "milestoneContentTarget"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3028,6 +3031,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ContentPlatform: {
+      payload: Prisma.$ContentPlatformPayload<ExtArgs>
+      fields: Prisma.ContentPlatformFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContentPlatformFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContentPlatformFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        findFirst: {
+          args: Prisma.ContentPlatformFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContentPlatformFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        findMany: {
+          args: Prisma.ContentPlatformFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>[]
+        }
+        create: {
+          args: Prisma.ContentPlatformCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        createMany: {
+          args: Prisma.ContentPlatformCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContentPlatformCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>[]
+        }
+        delete: {
+          args: Prisma.ContentPlatformDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        update: {
+          args: Prisma.ContentPlatformUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContentPlatformDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContentPlatformUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContentPlatformUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContentPlatformUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentPlatformPayload>
+        }
+        aggregate: {
+          args: Prisma.ContentPlatformAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContentPlatform>
+        }
+        groupBy: {
+          args: Prisma.ContentPlatformGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentPlatformGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContentPlatformCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentPlatformCountAggregateOutputType> | number
+        }
+      }
+    }
+    ContentEntry: {
+      payload: Prisma.$ContentEntryPayload<ExtArgs>
+      fields: Prisma.ContentEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContentEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContentEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.ContentEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContentEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        findMany: {
+          args: Prisma.ContentEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>[]
+        }
+        create: {
+          args: Prisma.ContentEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        createMany: {
+          args: Prisma.ContentEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContentEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.ContentEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        update: {
+          args: Prisma.ContentEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContentEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContentEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContentEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContentEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.ContentEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContentEntry>
+        }
+        groupBy: {
+          args: Prisma.ContentEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContentEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    MilestoneContentTarget: {
+      payload: Prisma.$MilestoneContentTargetPayload<ExtArgs>
+      fields: Prisma.MilestoneContentTargetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MilestoneContentTargetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MilestoneContentTargetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        findFirst: {
+          args: Prisma.MilestoneContentTargetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MilestoneContentTargetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        findMany: {
+          args: Prisma.MilestoneContentTargetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>[]
+        }
+        create: {
+          args: Prisma.MilestoneContentTargetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        createMany: {
+          args: Prisma.MilestoneContentTargetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MilestoneContentTargetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>[]
+        }
+        delete: {
+          args: Prisma.MilestoneContentTargetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        update: {
+          args: Prisma.MilestoneContentTargetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        deleteMany: {
+          args: Prisma.MilestoneContentTargetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MilestoneContentTargetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MilestoneContentTargetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>[]
+        }
+        upsert: {
+          args: Prisma.MilestoneContentTargetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MilestoneContentTargetPayload>
+        }
+        aggregate: {
+          args: Prisma.MilestoneContentTargetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMilestoneContentTarget>
+        }
+        groupBy: {
+          args: Prisma.MilestoneContentTargetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MilestoneContentTargetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MilestoneContentTargetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MilestoneContentTargetCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3659,6 +3884,46 @@ export const SiteSettingScalarFieldEnum = {
 export type SiteSettingScalarFieldEnum = (typeof SiteSettingScalarFieldEnum)[keyof typeof SiteSettingScalarFieldEnum]
 
 
+export const ContentPlatformScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  icon: 'icon',
+  color: 'color',
+  dailyTarget: 'dailyTarget',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentPlatformScalarFieldEnum = (typeof ContentPlatformScalarFieldEnum)[keyof typeof ContentPlatformScalarFieldEnum]
+
+
+export const ContentEntryScalarFieldEnum = {
+  id: 'id',
+  date: 'date',
+  quantity: 'quantity',
+  links: 'links',
+  note: 'note',
+  platformId: 'platformId',
+  userId: 'userId',
+  milestoneId: 'milestoneId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentEntryScalarFieldEnum = (typeof ContentEntryScalarFieldEnum)[keyof typeof ContentEntryScalarFieldEnum]
+
+
+export const MilestoneContentTargetScalarFieldEnum = {
+  milestoneId: 'milestoneId',
+  platformId: 'platformId',
+  target: 'target'
+} as const
+
+export type MilestoneContentTargetScalarFieldEnum = (typeof MilestoneContentTargetScalarFieldEnum)[keyof typeof MilestoneContentTargetScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4102,6 +4367,9 @@ export type GlobalOmitConfig = {
   competitionMonthlyWinners?: Prisma.CompetitionMonthlyWinnersOmit
   notification?: Prisma.NotificationOmit
   siteSetting?: Prisma.SiteSettingOmit
+  contentPlatform?: Prisma.ContentPlatformOmit
+  contentEntry?: Prisma.ContentEntryOmit
+  milestoneContentTarget?: Prisma.MilestoneContentTargetOmit
 }
 
 /* Types for Logging */

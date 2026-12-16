@@ -198,3 +198,18 @@ export type Notification = Prisma.NotificationModel
  * links, contact page copy). One row per key; the website reads "website".
  */
 export type SiteSetting = Prisma.SiteSettingModel
+/**
+ * Model ContentPlatform
+ * A place content is published (website, Facebook, …). Managed by the Content Manager.
+ */
+export type ContentPlatform = Prisma.ContentPlatformModel
+/**
+ * Model ContentEntry
+ * One member's uploads to one platform on one day.
+ */
+export type ContentEntry = Prisma.ContentEntryModel
+/**
+ * Model MilestoneContentTarget
+ * How many uploads a milestone needs on a platform.
+ */
+export type MilestoneContentTarget = Prisma.MilestoneContentTargetModel

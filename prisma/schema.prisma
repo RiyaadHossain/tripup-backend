@@ -46,10 +46,10 @@ enum TaskStatus {
 // ---------------------------------------------------------------------------
 
 model User {
-  id           String @id @default(uuid())
-  name         String
-  email        String @unique
-  passwordHash String
+  id            String  @id @default(uuid())
+  name          String
+  email         String  @unique
+  passwordHash  String
   profileImgUrl String?
 
   needPasswordChange Boolean   @default(false)
@@ -80,11 +80,13 @@ model User {
   triggeredNotifications       Notification[]          @relation("NotificationTriggeredBy")
 
   // Task Management
-  addedDepartments Department[] @relation("AddedDepartment")
-  addedMilestones  Milestone[]  @relation("AddedMilestone")
-  addedTasks       Task[]       @relation("AddedTask")
+  addedDepartments Department[]   @relation("AddedDepartment")
+  addedMilestones  Milestone[]    @relation("AddedMilestone")
+  addedTasks       Task[]         @relation("AddedTask")
   taskAssignments  TaskAssignee[]
-  taskComments     TaskComment[] @relation("TaskCommentAuthor")
+  taskComments     TaskComment[]  @relation("TaskCommentAuthor")
+  // Content tracker
+  contentEntries   ContentEntry[] @relation("ContentEntryAuthor")
 
   resetPasswordToken   String?
   resetPasswordExpires DateTime?
@@ -301,7 +303,7 @@ model CaseStudy {
   title       String
   excerpt     String?
   readingTime String
-  ctaLabel    String @default("View Case Study")
+  ctaLabel    String  @default("View Case Study")
   isFeatured  Boolean @default(false)
   isPublished Boolean @default(true)
   slug        String  @unique
@@ -353,7 +355,7 @@ model Playbook {
   readingTime String?
   author      String  @default("")
   bestFor     String?
-  ctaLabel    String @default("Read Playbook")
+  ctaLabel    String  @default("Read Playbook")
   isFeatured  Boolean @default(false)
   isPublished Boolean @default(true)
   slug        String  @unique
@@ -461,23 +463,23 @@ enum LeadSource {
 }
 
 model Lead {
-  id                     String        @id @default(uuid())
-  businessName           String
-  email                  String?
-  phone                  String?
-  location               String?
-  status                 LeadStatus    @default(NEW)
-  priority               LeadPriority  @default(MEDIUM)
-  source                 LeadSource?
-  niche                  String?
-  facebookLink           String?
-  linkedInLink           String?
-  instagramLink          String?
-  twitterLink            String?
-  website                String?
-  contactPerson          String?
-  notes                  String?
-  isPotential            Boolean       @default(false)
+  id            String       @id @default(uuid())
+  businessName  String
+  email         String?
+  phone         String?
+  location      String?
+  status        LeadStatus   @default(NEW)
+  priority      LeadPriority @default(MEDIUM)
+  source        LeadSource?
+  niche         String?
+  facebookLink  String?
+  linkedInLink  String?
+  instagramLink String?
+  twitterLink   String?
+  website       String?
+  contactPerson String?
+  notes         String?
+  isPotential   Boolean      @default(false)
 
   // Additional Lead Fields
   recommendedOpportunity String?
@@ -487,20 +489,20 @@ model Lead {
   convertedAt            DateTime?
   /// Deal value in BDT when converted ("conversion amount" in Team Competition).
   dealValue              Float?
-  lastActivityAt         DateTime?     @default(now())
+  lastActivityAt         DateTime? @default(now())
 
   // Creator & Assignment
-  addedById              String?
-  addedBy                User?         @relation("AddedLead", fields: [addedById], references: [id])
+  addedById String?
+  addedBy   User?   @relation("AddedLead", fields: [addedById], references: [id])
 
-  assignedToId           String?
-  assignedTo             User?         @relation("AssignedLead", fields: [assignedToId], references: [id])
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedLead", fields: [assignedToId], references: [id])
 
   // Lead Activity Timeline
-  activities             LeadActivity[]
+  activities LeadActivity[]
 
-  createdAt              DateTime      @default(now())
-  updatedAt              DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([businessName])
   @@index([status])
@@ -521,13 +523,13 @@ model LeadActivity {
   notes       String?
   metadata    Json?
 
-  leadId      String
-  lead        Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
-  userId      String?
-  user        User?            @relation("LeadActivityUser", fields: [userId], references: [id])
+  userId String?
+  user   User?   @relation("LeadActivityUser", fields: [userId], references: [id])
 
-  createdAt   DateTime         @default(now())
+  createdAt DateTime @default(now())
 
   @@index([leadId])
   @@index([userId])
@@ -550,26 +552,26 @@ enum PaymentMethod {
 }
 
 model Expense {
-  id            String        @id @default(uuid())
-  description   String        @db.VarChar(500)
-  category      String        @db.VarChar(255)
-  amount        Decimal       @db.Decimal(12, 2)
-  currency      String        @default("BDT") @db.VarChar(3)
+  id            String         @id @default(uuid())
+  description   String         @db.VarChar(500)
+  category      String         @db.VarChar(255)
+  amount        Decimal        @db.Decimal(12, 2)
+  currency      String         @default("BDT") @db.VarChar(3)
   status        ExpenseStatus
-  expenseDate   DateTime      @db.Date
-  paidBy        String?       @db.VarChar(255)
-  vendor        String?       @db.VarChar(255)
-  vendorContact String?       @db.VarChar(255)
+  expenseDate   DateTime       @db.Date
+  paidBy        String?        @db.VarChar(255)
+  vendor        String?        @db.VarChar(255)
+  vendorContact String?        @db.VarChar(255)
   paymentMethod PaymentMethod?
-  reference     String?       @db.VarChar(255)
+  reference     String?        @db.VarChar(255)
   attachment    Json?
-  notes         String?       @db.Text
+  notes         String?        @db.Text
 
-  createdById   String?
-  createdBy     User?         @relation("CreatedExpense", fields: [createdById], references: [id])
+  createdById String?
+  createdBy   User?   @relation("CreatedExpense", fields: [createdById], references: [id])
 
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([status])
   @@index([category])
@@ -608,6 +610,10 @@ model Milestone {
 
   tasks Task[]
 
+  /// Content uploads tagged with this milestone, and its per-platform targets.
+  contentEntries ContentEntry[]
+  contentTargets MilestoneContentTarget[]
+
   addedById String?
   addedBy   User?   @relation("AddedMilestone", fields: [addedById], references: [id])
 
@@ -630,7 +636,7 @@ model Task {
   status            TaskStatus   @default(TO_DO)
   /// Set when the task moves into DONE; cleared when it leaves DONE.
   completedAt       DateTime?
-  attachment        Json?        // { url, name, size, mimeType }
+  attachment        Json? // { url, name, size, mimeType }
 
   // Self-referencing for child/sub-tasks
   parentId String?
@@ -682,14 +688,14 @@ model TaskComment {
   mentions         Json?    @default("[]")
   mentionedUserIds String[] @default([])
 
-  taskId           String
-  task             Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
-  authorId         String
-  author           User     @relation("TaskCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation("TaskCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([taskId])
   @@index([taskId, createdAt])
@@ -707,12 +713,12 @@ model TaskComment {
 model UserActivity {
   id         String         @id @default(uuid())
   action     ActivityAction
-  module     String         // e.g. "leads", "case_studies", "travel_services"
-  objectId   String?        // ID of the affected resource
-  objectMeta Json?          // Lightweight snapshot: { id, name } for display
+  module     String // e.g. "leads", "case_studies", "travel_services"
+  objectId   String? // ID of the affected resource
+  objectMeta Json? // Lightweight snapshot: { id, name } for display
 
   userId String?
-  user   User?  @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
 
@@ -734,8 +740,8 @@ model Design {
   deliveryDate DateTime? @db.Date
   isPublished  Boolean   @default(true)
 
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isPublished, createdAt(sort: Desc)])
 }
@@ -745,19 +751,19 @@ model Design {
 // ---------------------------------------------------------------------------
 
 model CompetitionTeam {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id           String     @id @default(uuid())
+  name         String     @unique
   /// The department the team belongs to (same list tasks use).
   departmentId String
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  description String?
-  leaderId    String
-  memberIds   String[]
-  icon        String
-  active      Boolean  @default(true)
-  annualGoal  Float?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  description  String?
+  leaderId     String
+  memberIds    String[]
+  icon         String
+  active       Boolean    @default(true)
+  annualGoal   Float?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   @@index([active])
   @@index([departmentId])
@@ -780,27 +786,27 @@ model CompetitionScoringRules {
 }
 
 model CompetitionChallenge {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  type        String
-  cadence     String
-  start       String
-  end         String
-  teamIds     String[]
-  targets     Json
-  rules       Json
-  archived    Boolean  @default(false)
-  active      Boolean  @default(true)
+  id           String    @id @default(uuid())
+  name         String
+  description  String?
+  type         String
+  cadence      String
+  start        String
+  end          String
+  teamIds      String[]
+  targets      Json
+  rules        Json
+  archived     Boolean   @default(false)
+  active       Boolean   @default(true)
   /// Set when the challenge has ended and its winner was awarded.
   winnerTeamId String?
   completedAt  DateTime?
-  reward      String   @default("")
+  reward       String    @default("")
   /// Who created / last changed it (user ids; names resolved when read).
-  createdById String?
-  updatedById String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdById  String?
+  updatedById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@index([archived])
   @@index([active])
@@ -865,7 +871,7 @@ model CompetitionAchievement {
 }
 
 model CompetitionMilestone {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   title       String
   description String?
   metric      String
@@ -874,12 +880,12 @@ model CompetitionMilestone {
   end         String
   /// When the organization first reached the target.
   completedAt DateTime?
-  active      Boolean  @default(true)
+  active      Boolean   @default(true)
   /// Who created / last changed it (user ids; names resolved when read).
   createdById String?
   updatedById String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([active])
   @@map("competition_milestones")
@@ -917,25 +923,25 @@ enum NotificationType {
 }
 
 model Notification {
-  id          String           @id @default(uuid())
-  title       String
-  message     String
-  type        NotificationType @default(GENERAL)
-  module      String
-  resourceId  String?
-  metadata    Json?
+  id         String           @id @default(uuid())
+  title      String
+  message    String
+  type       NotificationType @default(GENERAL)
+  module     String
+  resourceId String?
+  metadata   Json?
 
-  isRead      Boolean          @default(false)
-  readAt      DateTime?
+  isRead Boolean   @default(false)
+  readAt DateTime?
 
-  userId      String
-  user        User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
 
   triggeredById String?
-  triggeredBy   User?          @relation("NotificationTriggeredBy", fields: [triggeredById], references: [id], onDelete: SetNull)
+  triggeredBy   User?   @relation("NotificationTriggeredBy", fields: [triggeredById], references: [id], onDelete: SetNull)
 
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([userId, isRead])
@@ -953,4 +959,68 @@ model SiteSetting {
   updatedById String?
 
   @@map("site_settings")
+}
+
+// ---------------------------------------------------------------------------
+// Content tracker: daily uploads per platform by the content team
+// ---------------------------------------------------------------------------
+
+/// A place content is published (website, Facebook, …). Managed by the Content Manager.
+model ContentPlatform {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  /// Icon key the admin draws (website, facebook, linkedin, instagram, x, reddit, quora, …).
+  icon        String  @default("other")
+  /// Brand colour as #rrggbb.
+  color       String  @default("#64748b")
+  /// Uploads the team aims for on this platform each day (0 = no daily goal).
+  dailyTarget Int     @default(0)
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  entries          ContentEntry[]
+  milestoneTargets MilestoneContentTarget[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("content_platforms")
+}
+
+/// One member's uploads to one platform on one day.
+model ContentEntry {
+  id       String   @id @default(uuid())
+  /// The day the content went live (calendar date, no time).
+  date     DateTime @db.Date
+  quantity Int
+  /// Optional links to the live posts.
+  links    String[]
+  note     String?
+
+  platformId  String
+  platform    ContentPlatform @relation(fields: [platformId], references: [id], onDelete: Restrict)
+  userId      String
+  user        User            @relation("ContentEntryAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  milestoneId String?
+  milestone   Milestone?      @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([userId, date])
+  @@index([milestoneId])
+  @@map("content_entries")
+}
+
+/// How many uploads a milestone needs on a platform.
+model MilestoneContentTarget {
+  milestoneId String
+  milestone   Milestone       @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  platformId  String
+  platform    ContentPlatform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  target      Int
+
+  @@id([milestoneId, platformId])
+  @@map("milestone_content_targets")
 }

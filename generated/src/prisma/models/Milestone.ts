@@ -241,6 +241,8 @@ export type MilestoneWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Milestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Milestone"> | Date | string
   tasks?: Prisma.TaskListRelationFilter
+  contentEntries?: Prisma.ContentEntryListRelationFilter
+  contentTargets?: Prisma.MilestoneContentTargetListRelationFilter
   addedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -254,6 +256,8 @@ export type MilestoneOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tasks?: Prisma.TaskOrderByRelationAggregateInput
+  contentEntries?: Prisma.ContentEntryOrderByRelationAggregateInput
+  contentTargets?: Prisma.MilestoneContentTargetOrderByRelationAggregateInput
   addedBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -270,6 +274,8 @@ export type MilestoneWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Milestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Milestone"> | Date | string
   tasks?: Prisma.TaskListRelationFilter
+  contentEntries?: Prisma.ContentEntryListRelationFilter
+  contentTargets?: Prisma.MilestoneContentTargetListRelationFilter
   addedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "number">
 
@@ -312,6 +318,8 @@ export type MilestoneCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetCreateNestedManyWithoutMilestoneInput
   addedBy?: Prisma.UserCreateNestedOneWithoutAddedMilestonesInput
 }
 
@@ -325,6 +333,8 @@ export type MilestoneUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryUncheckedCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedCreateNestedManyWithoutMilestoneInput
 }
 
 export type MilestoneUpdateInput = {
@@ -335,6 +345,8 @@ export type MilestoneUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUpdateManyWithoutMilestoneNestedInput
   addedBy?: Prisma.UserUpdateOneWithoutAddedMilestonesNestedInput
 }
 
@@ -348,6 +360,8 @@ export type MilestoneUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedUpdateManyWithoutMilestoneNestedInput
 }
 
 export type MilestoneCreateManyInput = {
@@ -437,6 +451,11 @@ export type MilestoneNullableScalarRelationFilter = {
   isNot?: Prisma.MilestoneWhereInput | null
 }
 
+export type MilestoneScalarRelationFilter = {
+  is?: Prisma.MilestoneWhereInput
+  isNot?: Prisma.MilestoneWhereInput
+}
+
 export type MilestoneCreateNestedManyWithoutAddedByInput = {
   create?: Prisma.XOR<Prisma.MilestoneCreateWithoutAddedByInput, Prisma.MilestoneUncheckedCreateWithoutAddedByInput> | Prisma.MilestoneCreateWithoutAddedByInput[] | Prisma.MilestoneUncheckedCreateWithoutAddedByInput[]
   connectOrCreate?: Prisma.MilestoneCreateOrConnectWithoutAddedByInput | Prisma.MilestoneCreateOrConnectWithoutAddedByInput[]
@@ -495,6 +514,36 @@ export type MilestoneUpdateOneWithoutTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MilestoneUpdateToOneWithWhereWithoutTasksInput, Prisma.MilestoneUpdateWithoutTasksInput>, Prisma.MilestoneUncheckedUpdateWithoutTasksInput>
 }
 
+export type MilestoneCreateNestedOneWithoutContentEntriesInput = {
+  create?: Prisma.XOR<Prisma.MilestoneCreateWithoutContentEntriesInput, Prisma.MilestoneUncheckedCreateWithoutContentEntriesInput>
+  connectOrCreate?: Prisma.MilestoneCreateOrConnectWithoutContentEntriesInput
+  connect?: Prisma.MilestoneWhereUniqueInput
+}
+
+export type MilestoneUpdateOneWithoutContentEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.MilestoneCreateWithoutContentEntriesInput, Prisma.MilestoneUncheckedCreateWithoutContentEntriesInput>
+  connectOrCreate?: Prisma.MilestoneCreateOrConnectWithoutContentEntriesInput
+  upsert?: Prisma.MilestoneUpsertWithoutContentEntriesInput
+  disconnect?: Prisma.MilestoneWhereInput | boolean
+  delete?: Prisma.MilestoneWhereInput | boolean
+  connect?: Prisma.MilestoneWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MilestoneUpdateToOneWithWhereWithoutContentEntriesInput, Prisma.MilestoneUpdateWithoutContentEntriesInput>, Prisma.MilestoneUncheckedUpdateWithoutContentEntriesInput>
+}
+
+export type MilestoneCreateNestedOneWithoutContentTargetsInput = {
+  create?: Prisma.XOR<Prisma.MilestoneCreateWithoutContentTargetsInput, Prisma.MilestoneUncheckedCreateWithoutContentTargetsInput>
+  connectOrCreate?: Prisma.MilestoneCreateOrConnectWithoutContentTargetsInput
+  connect?: Prisma.MilestoneWhereUniqueInput
+}
+
+export type MilestoneUpdateOneRequiredWithoutContentTargetsNestedInput = {
+  create?: Prisma.XOR<Prisma.MilestoneCreateWithoutContentTargetsInput, Prisma.MilestoneUncheckedCreateWithoutContentTargetsInput>
+  connectOrCreate?: Prisma.MilestoneCreateOrConnectWithoutContentTargetsInput
+  upsert?: Prisma.MilestoneUpsertWithoutContentTargetsInput
+  connect?: Prisma.MilestoneWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MilestoneUpdateToOneWithWhereWithoutContentTargetsInput, Prisma.MilestoneUpdateWithoutContentTargetsInput>, Prisma.MilestoneUncheckedUpdateWithoutContentTargetsInput>
+}
+
 export type MilestoneCreateWithoutAddedByInput = {
   id?: string
   number?: number
@@ -504,6 +553,8 @@ export type MilestoneCreateWithoutAddedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetCreateNestedManyWithoutMilestoneInput
 }
 
 export type MilestoneUncheckedCreateWithoutAddedByInput = {
@@ -515,6 +566,8 @@ export type MilestoneUncheckedCreateWithoutAddedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryUncheckedCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedCreateNestedManyWithoutMilestoneInput
 }
 
 export type MilestoneCreateOrConnectWithoutAddedByInput = {
@@ -565,6 +618,8 @@ export type MilestoneCreateWithoutTasksInput = {
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  contentEntries?: Prisma.ContentEntryCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetCreateNestedManyWithoutMilestoneInput
   addedBy?: Prisma.UserCreateNestedOneWithoutAddedMilestonesInput
 }
 
@@ -577,6 +632,8 @@ export type MilestoneUncheckedCreateWithoutTasksInput = {
   addedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  contentEntries?: Prisma.ContentEntryUncheckedCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedCreateNestedManyWithoutMilestoneInput
 }
 
 export type MilestoneCreateOrConnectWithoutTasksInput = {
@@ -602,6 +659,8 @@ export type MilestoneUpdateWithoutTasksInput = {
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contentEntries?: Prisma.ContentEntryUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUpdateManyWithoutMilestoneNestedInput
   addedBy?: Prisma.UserUpdateOneWithoutAddedMilestonesNestedInput
 }
 
@@ -614,6 +673,142 @@ export type MilestoneUncheckedUpdateWithoutTasksInput = {
   addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contentEntries?: Prisma.ContentEntryUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedUpdateManyWithoutMilestoneNestedInput
+}
+
+export type MilestoneCreateWithoutContentEntriesInput = {
+  id?: string
+  number?: number
+  name: string
+  description?: string | null
+  dueDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetCreateNestedManyWithoutMilestoneInput
+  addedBy?: Prisma.UserCreateNestedOneWithoutAddedMilestonesInput
+}
+
+export type MilestoneUncheckedCreateWithoutContentEntriesInput = {
+  id?: string
+  number?: number
+  name: string
+  description?: string | null
+  dueDate?: Date | string | null
+  addedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutMilestoneInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedCreateNestedManyWithoutMilestoneInput
+}
+
+export type MilestoneCreateOrConnectWithoutContentEntriesInput = {
+  where: Prisma.MilestoneWhereUniqueInput
+  create: Prisma.XOR<Prisma.MilestoneCreateWithoutContentEntriesInput, Prisma.MilestoneUncheckedCreateWithoutContentEntriesInput>
+}
+
+export type MilestoneUpsertWithoutContentEntriesInput = {
+  update: Prisma.XOR<Prisma.MilestoneUpdateWithoutContentEntriesInput, Prisma.MilestoneUncheckedUpdateWithoutContentEntriesInput>
+  create: Prisma.XOR<Prisma.MilestoneCreateWithoutContentEntriesInput, Prisma.MilestoneUncheckedCreateWithoutContentEntriesInput>
+  where?: Prisma.MilestoneWhereInput
+}
+
+export type MilestoneUpdateToOneWithWhereWithoutContentEntriesInput = {
+  where?: Prisma.MilestoneWhereInput
+  data: Prisma.XOR<Prisma.MilestoneUpdateWithoutContentEntriesInput, Prisma.MilestoneUncheckedUpdateWithoutContentEntriesInput>
+}
+
+export type MilestoneUpdateWithoutContentEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUpdateManyWithoutMilestoneNestedInput
+  addedBy?: Prisma.UserUpdateOneWithoutAddedMilestonesNestedInput
+}
+
+export type MilestoneUncheckedUpdateWithoutContentEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedUpdateManyWithoutMilestoneNestedInput
+}
+
+export type MilestoneCreateWithoutContentTargetsInput = {
+  id?: string
+  number?: number
+  name: string
+  description?: string | null
+  dueDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryCreateNestedManyWithoutMilestoneInput
+  addedBy?: Prisma.UserCreateNestedOneWithoutAddedMilestonesInput
+}
+
+export type MilestoneUncheckedCreateWithoutContentTargetsInput = {
+  id?: string
+  number?: number
+  name: string
+  description?: string | null
+  dueDate?: Date | string | null
+  addedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutMilestoneInput
+  contentEntries?: Prisma.ContentEntryUncheckedCreateNestedManyWithoutMilestoneInput
+}
+
+export type MilestoneCreateOrConnectWithoutContentTargetsInput = {
+  where: Prisma.MilestoneWhereUniqueInput
+  create: Prisma.XOR<Prisma.MilestoneCreateWithoutContentTargetsInput, Prisma.MilestoneUncheckedCreateWithoutContentTargetsInput>
+}
+
+export type MilestoneUpsertWithoutContentTargetsInput = {
+  update: Prisma.XOR<Prisma.MilestoneUpdateWithoutContentTargetsInput, Prisma.MilestoneUncheckedUpdateWithoutContentTargetsInput>
+  create: Prisma.XOR<Prisma.MilestoneCreateWithoutContentTargetsInput, Prisma.MilestoneUncheckedCreateWithoutContentTargetsInput>
+  where?: Prisma.MilestoneWhereInput
+}
+
+export type MilestoneUpdateToOneWithWhereWithoutContentTargetsInput = {
+  where?: Prisma.MilestoneWhereInput
+  data: Prisma.XOR<Prisma.MilestoneUpdateWithoutContentTargetsInput, Prisma.MilestoneUncheckedUpdateWithoutContentTargetsInput>
+}
+
+export type MilestoneUpdateWithoutContentTargetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUpdateManyWithoutMilestoneNestedInput
+  addedBy?: Prisma.UserUpdateOneWithoutAddedMilestonesNestedInput
+}
+
+export type MilestoneUncheckedUpdateWithoutContentTargetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  addedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUncheckedUpdateManyWithoutMilestoneNestedInput
 }
 
 export type MilestoneCreateManyAddedByInput = {
@@ -634,6 +829,8 @@ export type MilestoneUpdateWithoutAddedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUpdateManyWithoutMilestoneNestedInput
 }
 
 export type MilestoneUncheckedUpdateWithoutAddedByInput = {
@@ -645,6 +842,8 @@ export type MilestoneUncheckedUpdateWithoutAddedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentEntries?: Prisma.ContentEntryUncheckedUpdateManyWithoutMilestoneNestedInput
+  contentTargets?: Prisma.MilestoneContentTargetUncheckedUpdateManyWithoutMilestoneNestedInput
 }
 
 export type MilestoneUncheckedUpdateManyWithoutAddedByInput = {
@@ -664,10 +863,14 @@ export type MilestoneUncheckedUpdateManyWithoutAddedByInput = {
 
 export type MilestoneCountOutputType = {
   tasks: number
+  contentEntries: number
+  contentTargets: number
 }
 
 export type MilestoneCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | MilestoneCountOutputTypeCountTasksArgs
+  contentEntries?: boolean | MilestoneCountOutputTypeCountContentEntriesArgs
+  contentTargets?: boolean | MilestoneCountOutputTypeCountContentTargetsArgs
 }
 
 /**
@@ -687,6 +890,20 @@ export type MilestoneCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types
   where?: Prisma.TaskWhereInput
 }
 
+/**
+ * MilestoneCountOutputType without action
+ */
+export type MilestoneCountOutputTypeCountContentEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContentEntryWhereInput
+}
+
+/**
+ * MilestoneCountOutputType without action
+ */
+export type MilestoneCountOutputTypeCountContentTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MilestoneContentTargetWhereInput
+}
+
 
 export type MilestoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -698,6 +915,8 @@ export type MilestoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdAt?: boolean
   updatedAt?: boolean
   tasks?: boolean | Prisma.Milestone$tasksArgs<ExtArgs>
+  contentEntries?: boolean | Prisma.Milestone$contentEntriesArgs<ExtArgs>
+  contentTargets?: boolean | Prisma.Milestone$contentTargetsArgs<ExtArgs>
   addedBy?: boolean | Prisma.Milestone$addedByArgs<ExtArgs>
   _count?: boolean | Prisma.MilestoneCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["milestone"]>
@@ -740,6 +959,8 @@ export type MilestoneSelectScalar = {
 export type MilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "name" | "description" | "dueDate" | "addedById" | "createdAt" | "updatedAt", ExtArgs["result"]["milestone"]>
 export type MilestoneInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | Prisma.Milestone$tasksArgs<ExtArgs>
+  contentEntries?: boolean | Prisma.Milestone$contentEntriesArgs<ExtArgs>
+  contentTargets?: boolean | Prisma.Milestone$contentTargetsArgs<ExtArgs>
   addedBy?: boolean | Prisma.Milestone$addedByArgs<ExtArgs>
   _count?: boolean | Prisma.MilestoneCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -754,6 +975,11 @@ export type $MilestonePayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "Milestone"
   objects: {
     tasks: Prisma.$TaskPayload<ExtArgs>[]
+    /**
+     * Content uploads tagged with this milestone, and its per-platform targets.
+     */
+    contentEntries: Prisma.$ContentEntryPayload<ExtArgs>[]
+    contentTargets: Prisma.$MilestoneContentTargetPayload<ExtArgs>[]
     addedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1163,6 +1389,8 @@ readonly fields: MilestoneFieldRefs;
 export interface Prisma__MilestoneClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tasks<T extends Prisma.Milestone$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Milestone$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contentEntries<T extends Prisma.Milestone$contentEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Milestone$contentEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContentEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contentTargets<T extends Prisma.Milestone$contentTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Milestone$contentTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MilestoneContentTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   addedBy<T extends Prisma.Milestone$addedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Milestone$addedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1623,6 +1851,54 @@ export type Milestone$tasksArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * Milestone.contentEntries
+ */
+export type Milestone$contentEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContentEntry
+   */
+  select?: Prisma.ContentEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContentEntry
+   */
+  omit?: Prisma.ContentEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContentEntryInclude<ExtArgs> | null
+  where?: Prisma.ContentEntryWhereInput
+  orderBy?: Prisma.ContentEntryOrderByWithRelationInput | Prisma.ContentEntryOrderByWithRelationInput[]
+  cursor?: Prisma.ContentEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContentEntryScalarFieldEnum | Prisma.ContentEntryScalarFieldEnum[]
+}
+
+/**
+ * Milestone.contentTargets
+ */
+export type Milestone$contentTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MilestoneContentTarget
+   */
+  select?: Prisma.MilestoneContentTargetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MilestoneContentTarget
+   */
+  omit?: Prisma.MilestoneContentTargetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MilestoneContentTargetInclude<ExtArgs> | null
+  where?: Prisma.MilestoneContentTargetWhereInput
+  orderBy?: Prisma.MilestoneContentTargetOrderByWithRelationInput | Prisma.MilestoneContentTargetOrderByWithRelationInput[]
+  cursor?: Prisma.MilestoneContentTargetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MilestoneContentTargetScalarFieldEnum | Prisma.MilestoneContentTargetScalarFieldEnum[]
 }
 
 /**
