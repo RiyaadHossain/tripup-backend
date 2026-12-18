@@ -23,6 +23,17 @@ export class LeadsRepository {
     });
   }
 
+  /** Name and contact details of every lead, for duplicate checks on import. */
+  async findImportKeys() {
+    return this.prisma.lead.findMany({
+      select: { businessName: true, website: true, phone: true, email: true },
+    });
+  }
+
+  async createOne(data: Prisma.LeadCreateManyInput) {
+    return this.prisma.lead.create({ data });
+  }
+
   async createMany(data: Prisma.LeadCreateManyInput[]) {
     return this.prisma.lead.createMany({ data });
   }

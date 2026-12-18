@@ -44,7 +44,7 @@ export class AdminLeadsController {
 
   @Post('upload-csv')
   @Permission(perm('leads', 'CREATE'))
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
   async uploadCSV(
     @UploadedFile() file: Express.Multer.File,
     @Body() commonFields: UploadLeadsDto,

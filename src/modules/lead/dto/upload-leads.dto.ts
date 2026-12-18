@@ -1,6 +1,7 @@
 import {
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -15,6 +16,21 @@ import {
 } from 'generated/src/prisma/client';
 
 export class UploadLeadsDto {
+  /** "check" reads the file and reports what would happen without saving. */
+  @IsOptional()
+  @IsIn(['check', 'import'])
+  mode?: 'check' | 'import';
+
+  /** Skip rows that match a lead already in the system (default: yes). */
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  skipExisting?: boolean;
+
   @IsOptional()
   @IsString()
   location?: string;
