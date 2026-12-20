@@ -21,6 +21,7 @@ enum PermissionAction {
 
 enum ActivityAction {
   LOGIN
+  CHECK_IN
   ACCOUNT_CREATED
   CREATE
   UPDATE

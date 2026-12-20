@@ -21,6 +21,7 @@ export type PermissionAction = (typeof PermissionAction)[keyof typeof Permission
 
 export const ActivityAction = {
   LOGIN: 'LOGIN',
+  CHECK_IN: 'CHECK_IN',
   ACCOUNT_CREATED: 'ACCOUNT_CREATED',
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',

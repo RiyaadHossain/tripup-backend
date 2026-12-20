@@ -182,7 +182,11 @@ export class CompetitionMetricsService {
         select: { completedAt: true, assignees: { select: { userId: true } } },
       }),
       this.prisma.userActivity.findMany({
-        where: { action: 'LOGIN', userId: { in: ids }, createdAt: range },
+        where: {
+          action: { in: ['LOGIN', 'CHECK_IN'] },
+          userId: { in: ids },
+          createdAt: range,
+        },
         select: { userId: true, createdAt: true },
       }),
     ]);

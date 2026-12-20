@@ -164,7 +164,7 @@ export class MemberPerformanceService {
       this.prisma.$queryRaw<{ d: string }[]>(Prisma.sql`
         SELECT DISTINCT to_char("createdAt" + make_interval(mins => ${tz}::int), 'YYYY-MM-DD') AS d
           FROM "UserActivity"
-         WHERE "userId" = ${memberId} AND "action" = 'LOGIN' AND "createdAt" >= ${streakFrom}
+         WHERE "userId" = ${memberId} AND "action" IN ('LOGIN', 'CHECK_IN') AND "createdAt" >= ${streakFrom}
       `),
       this.prisma.lead.groupBy({
         by: ['addedById'],
@@ -274,7 +274,7 @@ export class MemberPerformanceService {
     }
     const prevCheckIns = new Set<string>();
     for (const a of userActivityRows) {
-      if (a.action === 'LOGIN') {
+      if (a.action === 'LOGIN' || a.action === 'CHECK_IN') {
         const key = dayKey(a.createdAt, tz);
         if (inCurrent(a.createdAt)) {
           const p = daily.get(key);

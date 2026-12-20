@@ -58,7 +58,7 @@ export class PersonalDashboardService {
           _count: { _all: true },
         }),
         this.prisma.userActivity.findMany({
-          where: { userId, action: { not: 'LOGIN' } },
+          where: { userId, action: { notIn: ['LOGIN', 'CHECK_IN'] } },
           orderBy: { createdAt: 'desc' },
           take: RECENT_ACTIVITY,
           select: {
