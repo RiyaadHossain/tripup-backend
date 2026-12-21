@@ -435,6 +435,7 @@ export const DepartmentScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  icon: 'icon',
   addedById: 'addedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

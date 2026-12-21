@@ -15,7 +15,7 @@ const TASK_INCLUDE = {
     },
   },
   milestone: { select: { id: true, number: true, name: true } },
-  department: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true, icon: true } },
   parent: { select: { id: true, number: true, title: true } },
   children: {
     select: {

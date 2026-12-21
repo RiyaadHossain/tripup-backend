@@ -394,7 +394,7 @@ export class DashboardService {
             priority: true,
             deadline: true,
             milestone: { select: { id: true, name: true } },
-            department: { select: { id: true, name: true } },
+            department: { select: { id: true, name: true, icon: true } },
             assignees: {
               include: {
                 user: { select: { id: true, name: true } },
@@ -417,7 +417,7 @@ export class DashboardService {
             priority: true,
             deadline: true,
             milestone: { select: { id: true, name: true } },
-            department: { select: { id: true, name: true } },
+            department: { select: { id: true, name: true, icon: true } },
             assignees: {
               include: {
                 user: { select: { id: true, name: true } },

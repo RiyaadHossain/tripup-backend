@@ -35,6 +35,18 @@ export interface DailyPoint {
  * assigned to them (completion via Task.completedAt), and their audit log
  * (logins = check-ins; any recorded action = active day).
  */
+/** Areas whose work is never shown to the whole team. */
+const PRIVATE_MODULES = [
+  'auth',
+  'check_in',
+  'data_management',
+  'expenses',
+  'roles',
+  'settings',
+  'user_activity',
+  'users',
+];
+
 @Injectable()
 export class MemberPerformanceService {
   constructor(private readonly prisma: PrismaService) {}
@@ -89,6 +101,59 @@ export class MemberPerformanceService {
       (members[r.userId] ??= new Array<number>(days).fill(0))[i] = r.n;
     }
     return { days, from: dates[0], to: todayKey, members };
+  }
+
+  /**
+   * What every member may see about the others: daily activity counts, when
+   * they were last active, and the kind of work they last did.
+   */
+  async getTeamActivity(query: MemberPerformanceQueryDto) {
+    const [users, trend, lastRows, workRows] = await Promise.all([
+      this.prisma.user.findMany({
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          profileImgUrl: true,
+          lastLoginAt: true,
+          role: { select: { name: true } },
+        },
+      }),
+      this.getActivityTrend(query),
+      this.prisma.$queryRaw<{ userId: string; at: Date }[]>(Prisma.sql`
+        SELECT "userId", MAX("createdAt") AS at FROM (
+          SELECT "userId", "createdAt" FROM "UserActivity" WHERE "userId" IS NOT NULL
+          UNION ALL
+          SELECT "userId", "createdAt" FROM "LeadActivity" WHERE "userId" IS NOT NULL
+        ) a GROUP BY 1
+      `),
+      this.prisma.$queryRaw<
+        { userId: string; action: string; module: string; at: Date }[]
+      >(Prisma.sql`
+        SELECT DISTINCT ON ("userId") "userId", action, module, "createdAt" AS at FROM (
+          SELECT "userId", "action"::text AS action, "module" AS module, "createdAt" FROM "UserActivity"
+           WHERE "userId" IS NOT NULL AND "action"::text IN ('CREATE', 'UPDATE', 'DELETE', 'ASSIGN')
+             AND "module" NOT IN (${Prisma.join(PRIVATE_MODULES)})
+          UNION ALL
+          SELECT "userId", "type"::text AS action, 'leads' AS module, "createdAt" FROM "LeadActivity"
+           WHERE "userId" IS NOT NULL
+             AND "type"::text NOT IN ('LEAD_CREATED', 'LEAD_ASSIGNED', 'STATUS_CHANGED', 'LEAD_UPDATED')
+        ) a ORDER BY "userId", "createdAt" DESC
+      `),
+    ]);
+    const last = new Map(lastRows.map((r) => [r.userId, r.at]));
+    const work = new Map(
+      workRows.map(({ userId, ...rest }) => [userId, rest] as const),
+    );
+    return users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      profileImgUrl: u.profileImgUrl,
+      role: u.role?.name ?? null,
+      lastActiveAt: last.get(u.id) ?? u.lastLoginAt ?? null,
+      activity: trend.members[u.id] ?? new Array<number>(trend.days).fill(0),
+      latestWork: work.get(u.id) ?? null,
+    }));
   }
 
   async getPerformance(memberId: string, query: MemberPerformanceQueryDto) {

@@ -65,6 +65,16 @@ export class UsersController {
   }
 
   /**
+   * GET /users/team-activity?days=30&tzOffset=360
+   * Open to ANY signed-in user: who is active and the kind of work they last
+   * did. No emails or record names, and nothing from sensitive areas.
+   */
+  @Get('team-activity')
+  getTeamActivity(@Query() query: MemberPerformanceQueryDto) {
+    return this.performanceService.getTeamActivity(query);
+  }
+
+  /**
    * GET /users/:id/performance?days=30&tzOffset=360
    * Member profile + performance analytics (leads, tasks, check-ins).
    * Members can always view their own; viewing others requires

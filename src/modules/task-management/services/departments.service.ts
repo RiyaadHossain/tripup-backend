@@ -45,6 +45,7 @@ export class DepartmentsService {
     return departments.map((d) => ({
       label: d.name,
       value: d.id,
+      icon: d.icon,
     }));
   }
 

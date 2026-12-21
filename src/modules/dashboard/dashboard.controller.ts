@@ -44,7 +44,8 @@ export class DashboardController {
   /**
    * GET /admin/dashboard/streak-leaderboard?tzOffset=360
    *
-   * Every member's place on the streak board (names, photos and streaks).
+   * Every member's place on the streak board (names, photos, streaks and
+   * daily activity counts for the last 30 days).
    */
   @Get('streak-leaderboard')
   @Permission(perm('dashboard', 'READ'))

@@ -57,7 +57,7 @@ import {
 
 /** Teams always come back with their department's id and name. */
 const TEAM_INCLUDE = {
-  department: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true, icon: true } },
 } as const;
 
 const DEFAULT_SCORING_RULES: ScoringRules = {
@@ -238,7 +238,7 @@ export class CompetitionService {
   async getDepartments(): Promise<TeamDepartment[]> {
     return this.prisma.department.findMany({
       orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, icon: true },
     });
   }
 

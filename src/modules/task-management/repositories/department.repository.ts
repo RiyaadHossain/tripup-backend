@@ -22,7 +22,7 @@ export class DepartmentRepository {
   async findListing() {
     return this.prisma.department.findMany({
       orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, icon: true },
     });
   }
 

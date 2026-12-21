@@ -27,7 +27,7 @@ export interface StreakEntry {
  * The personal dashboard every member sees: their own tasks, streak,
  * contributions and activity, plus where they stand on the team streak
  * leaderboard. Only the member's own data is returned, apart from the
- * leaderboard (names, photos and streak lengths, nothing sensitive).
+ * leaderboard (names, photos, streak lengths and daily activity counts).
  */
 @Injectable()
 export class PersonalDashboardService {
@@ -110,9 +110,21 @@ export class PersonalDashboardService {
     };
   }
 
-  /** Everyone's place on the streak board, for the full leaderboard. */
-  getStreakLeaderboard(tzOffset = 0): Promise<StreakEntry[]> {
-    return this.streakLeaderboard(dayKey(new Date(), tzOffset), tzOffset);
+  /**
+   * Everyone's place on the streak board, with how many actions they took on
+   * each of the last 30 days (oldest first, ending today). Counts only: what
+   * they did stays behind the activity log's own permission.
+   */
+  async getStreakLeaderboard(tzOffset = 0) {
+    const [entries, trend] = await Promise.all([
+      this.streakLeaderboard(dayKey(new Date(), tzOffset), tzOffset),
+      this.performance.getActivityTrend({ days: WINDOW_DAYS, tzOffset }),
+    ]);
+    return entries.map((e) => ({
+      ...e,
+      activity:
+        trend.members[e.userId] ?? new Array<number>(trend.days).fill(0),
+    }));
   }
 
   /**
