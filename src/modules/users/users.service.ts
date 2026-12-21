@@ -65,22 +65,34 @@ export class UsersService {
 
   /** Find all users with their roles and who added them. */
   async findAll() {
-    const users = await this.prisma.user.findMany({
-      include: {
-        role: {
-          select: { id: true, name: true }
+    const [users, activity, leadActivity] = await Promise.all([
+      this.prisma.user.findMany({
+        include: {
+          role: {
+            select: { id: true, name: true }
+          },
+          addedBy: {
+            select: { id: true, name: true, email: true }
+          },
         },
-        addedBy: {
-          select: { id: true, name: true, email: true }
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.userActivity.groupBy({ by: ['userId'], _max: { createdAt: true } }),
+      this.prisma.leadActivity.groupBy({ by: ['userId'], _max: { createdAt: true } }),
+    ]);
+
+    // Last active: their latest recorded action, visit or sign-in.
+    const lastActive = new Map<string, Date>();
+    for (const { userId, _max } of [...activity, ...leadActivity]) {
+      if (!userId || !_max.createdAt) continue;
+      const known = lastActive.get(userId);
+      if (!known || _max.createdAt > known) lastActive.set(userId, _max.createdAt);
+    }
 
     // Strip sensitive fields
     return users.map(user => {
       const { passwordHash: _, resetPasswordToken: __, ...safeUser } = user;
-      return safeUser;
+      return { ...safeUser, lastActiveAt: lastActive.get(user.id) ?? user.lastLoginAt ?? null };
     });
   }
 

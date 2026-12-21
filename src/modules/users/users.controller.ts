@@ -55,6 +55,16 @@ export class UsersController {
   }
 
   /**
+   * GET /users/activity-trend?days=30&tzOffset=360
+   * Daily activity counts per member, for the graphs on Members & Roles.
+   */
+  @Get('activity-trend')
+  @Permission(perm('team_management', 'READ'))
+  getActivityTrend(@Query() query: MemberPerformanceQueryDto) {
+    return this.performanceService.getActivityTrend(query);
+  }
+
+  /**
    * GET /users/:id/performance?days=30&tzOffset=360
    * Member profile + performance analytics (leads, tasks, check-ins).
    * Members can always view their own; viewing others requires

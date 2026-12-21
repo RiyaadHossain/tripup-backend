@@ -54,6 +54,43 @@ export class MemberPerformanceService {
     );
   }
 
+  /**
+   * Daily activity counts for every member over the last `days` days, oldest
+   * first and ending today. Lead changes are recorded in both logs, so only
+   * the lead entries missing from the audit log (outreach, notes) are added.
+   */
+  async getActivityTrend(query: MemberPerformanceQueryDto) {
+    const days = query.days ?? 30;
+    const tz = query.tzOffset ?? 0;
+    const todayKey = dayKey(new Date(), tz);
+    const from = localMidnightUtc(todayKey, tz, -(days - 1));
+    const rows = await this.prisma.$queryRaw<
+      { userId: string; d: string; n: number }[]
+    >(Prisma.sql`
+      SELECT "userId", to_char("createdAt" + make_interval(mins => ${tz}::int), 'YYYY-MM-DD') AS d, COUNT(*)::int AS n
+        FROM (
+          SELECT "userId", "createdAt" FROM "UserActivity"
+           WHERE "userId" IS NOT NULL AND "createdAt" >= ${from}
+          UNION ALL
+          SELECT "userId", "createdAt" FROM "LeadActivity"
+           WHERE "userId" IS NOT NULL AND "createdAt" >= ${from}
+             AND "type"::text NOT IN ('LEAD_CREATED', 'LEAD_ASSIGNED', 'STATUS_CHANGED', 'LEAD_UPDATED')
+        ) a
+       GROUP BY 1, 2
+    `);
+    const dates = Array.from({ length: days }, (_, i) =>
+      shiftKey(todayKey, i - days + 1),
+    );
+    const index = new Map(dates.map((d, i) => [d, i]));
+    const members: Record<string, number[]> = {};
+    for (const r of rows) {
+      const i = index.get(r.d);
+      if (i === undefined) continue;
+      (members[r.userId] ??= new Array<number>(days).fill(0))[i] = r.n;
+    }
+    return { days, from: dates[0], to: todayKey, members };
+  }
+
   async getPerformance(memberId: string, query: MemberPerformanceQueryDto) {
     const days = query.days ?? 30;
     const tz = query.tzOffset ?? 0;

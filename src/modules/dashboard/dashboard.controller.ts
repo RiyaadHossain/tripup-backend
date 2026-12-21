@@ -42,6 +42,17 @@ export class DashboardController {
   }
 
   /**
+   * GET /admin/dashboard/streak-leaderboard?tzOffset=360
+   *
+   * Every member's place on the streak board (names, photos and streaks).
+   */
+  @Get('streak-leaderboard')
+  @Permission(perm('dashboard', 'READ'))
+  async getStreakLeaderboard(@Query() query: MemberPerformanceQueryDto) {
+    return this.personalDashboard.getStreakLeaderboard(query.tzOffset);
+  }
+
+  /**
    * GET /admin/dashboard/overview
    *
    * Returns the full dashboard payload:

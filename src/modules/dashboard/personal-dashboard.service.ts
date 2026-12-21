@@ -110,6 +110,11 @@ export class PersonalDashboardService {
     };
   }
 
+  /** Everyone's place on the streak board, for the full leaderboard. */
+  getStreakLeaderboard(tzOffset = 0): Promise<StreakEntry[]> {
+    return this.streakLeaderboard(dayKey(new Date(), tzOffset), tzOffset);
+  }
+
   /**
    * Current activity streak for every member (consecutive days with any
    * recorded action or sign-in, up to today or yesterday), ranked longest
