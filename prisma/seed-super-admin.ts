@@ -1,7 +1,16 @@
+/**
+ * Seed: the first Super Admin, on a new database.
+ *
+ * Set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD, then run:
+ *   npm run seed:super-admin
+ *
+ * Safe to re-run: does nothing once a Super Admin exists.
+ */
+
 import 'dotenv/config';
-import * as bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from 'generated/src/prisma/client';
+import { ensureSuperAdmin } from './ensure-super-admin';
 import { SUPER_ADMIN_ROLE } from '../src/common/constants/permissions.constant';
 
 const prisma = new PrismaClient({
@@ -24,35 +33,8 @@ async function main() {
   });
   console.log(`  ✔  Role "${SUPER_ADMIN_ROLE}" verified (id: ${superAdminRole.id})`);
 
-  // 2. Prepare user details
-  const SUPER_ADMIN_EMAIL = 'admin@tripup.com';
-  const SUPER_ADMIN_PASSWORD = 'Admin@1234';
-  const SUPER_ADMIN_NAME = 'Super Admin';
-
-  const passwordHash = await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12);
-
-  // 3. Create or update the Super Admin user
-  const user = await prisma.user.upsert({
-    where: { email: SUPER_ADMIN_EMAIL },
-    update: {
-      name: SUPER_ADMIN_NAME,
-      passwordHash,
-      roleId: superAdminRole.id,
-      needPasswordChange: false, // Pre-verified, bypass mandatory password change
-    },
-    create: {
-      name: SUPER_ADMIN_NAME,
-      email: SUPER_ADMIN_EMAIL,
-      passwordHash,
-      roleId: superAdminRole.id,
-      needPasswordChange: false, // Pre-verified, bypass mandatory password change
-    },
-  });
-
-  console.log(`  ✔  Super Admin user created/updated successfully:`);
-  console.log(`     - Email: ${user.email}`);
-  console.log(`     - Password: ${SUPER_ADMIN_PASSWORD}`);
-  console.log(`     - Status: Active & Manually Verified (Need Password Change: false)`);
+  // 2. Create the first Super Admin, unless there is one
+  await ensureSuperAdmin(prisma, superAdminRole.id);
   console.log('\n✅  Super Admin seed completed successfully.\n');
 }
 

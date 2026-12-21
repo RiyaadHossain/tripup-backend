@@ -2,19 +2,20 @@
  * Seed: Permissions + Super Admin Role + Super Admin User
  *
  * Generates all module × action permission combinations, creates the
- * Super Admin role, assigns all permissions to it, and creates an
- * initial Super Admin user.
+ * Super Admin role, assigns all permissions to it, and creates the
+ * first Super Admin user when there is none.
  *
  * Run:
  *   npm run seed:permissions
  *
- * Safe to re-run (uses upsert throughout).
+ * Safe to re-run: upserts permissions, and never adds a second Super Admin.
+ * On a new database, set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD first.
  */
 
 import 'dotenv/config';
-import * as bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from 'generated/src/prisma/client';
+import { ensureSuperAdmin } from './ensure-super-admin';
 import {
   APP_MODULES,
   PERMISSION_ACTIONS,
@@ -24,13 +25,6 @@ import {
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
-
-// ---------------------------------------------------------------------------
-// Configurable seed values — change before first run if needed
-// ---------------------------------------------------------------------------
-const SUPER_ADMIN_EMAIL = 'admin@tripup.com';
-const SUPER_ADMIN_PASSWORD = 'Admin@1234';
-const SUPER_ADMIN_NAME = 'Super Admin';
 
 async function main() {
   console.log('🌱  Starting permission seed...\n');
@@ -85,36 +79,8 @@ async function main() {
     `  ✔  All ${permissionIds.length} permissions assigned to "${SUPER_ADMIN_ROLE}".\n`,
   );
 
-  // 4. Upsert the initial Super Admin user
-  const existingUser = await prisma.user.findUnique({
-    where: { email: SUPER_ADMIN_EMAIL },
-  });
-
-  if (existingUser) {
-    // Only update the role link if it isn't already set
-    if (existingUser.roleId !== superAdminRole.id) {
-      await prisma.user.update({
-        where: { id: existingUser.id },
-        data: { roleId: superAdminRole.id },
-      });
-      console.log(`  ✔  Updated role for existing user: ${SUPER_ADMIN_EMAIL}`);
-    } else {
-      console.log(`  ✔  Super Admin user already exists: ${SUPER_ADMIN_EMAIL}`);
-    }
-  } else {
-    const passwordHash = await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12);
-    await prisma.user.create({
-      data: {
-        name: SUPER_ADMIN_NAME,
-        email: SUPER_ADMIN_EMAIL,
-        passwordHash,
-        roleId: superAdminRole.id,
-      },
-    });
-    console.log(`✔ Created Super Admin user: ${SUPER_ADMIN_EMAIL}`);
-    console.log(`Default password: ${SUPER_ADMIN_PASSWORD}`);
-    console.log('⚠️ Change this password immediately after first login!\n');
-  }
+  // 4. Create the first Super Admin, unless there is one
+  await ensureSuperAdmin(prisma, superAdminRole.id);
 
   console.log('\n✅  Seed completed successfully.\n');
 }
