@@ -101,24 +101,24 @@ export class CreateLeadDto {
   clientGap?: string;
 
   /**
-   * Numeric rating from 1 to 5
+   * Numeric rating from 1 to 5; null means not rated
    */
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(5)
-  strength?: number;
+  strength?: number | null;
 
   /**
-   * Numeric score from 1 to 5
+   * Numeric score from 1 to 5; null means not rated
    */
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(5)
-  qualification?: number;
+  qualification?: number | null;
 
   /**
    * Description of service or solution proposed to prospect

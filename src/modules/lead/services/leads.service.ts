@@ -54,6 +54,22 @@ export class LeadsService {
     };
   }
 
+  /** Both ratings are optional: left out or null means "not rated". */
+  private assertRatings(dto: {
+    strength?: number | null;
+    qualification?: number | null;
+  }) {
+    const outOfRange = (n?: number | null) => n != null && (n < 1 || n > 5);
+    if (outOfRange(dto.strength)) {
+      throw new BadRequestException('Strength must be an integer between 1 and 5');
+    }
+    if (outOfRange(dto.qualification)) {
+      throw new BadRequestException(
+        'Qualification must be an integer between 1 and 5',
+      );
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Create Lead
   // ---------------------------------------------------------------------------
@@ -63,17 +79,7 @@ export class LeadsService {
       dto.recommendedOpportunity ?? dto.clientGap ?? null;
 
     // 2. Validate rating fields bounds
-    if (dto.strength !== undefined && (dto.strength < 1 || dto.strength > 5)) {
-      throw new BadRequestException('Strength must be an integer between 1 and 5');
-    }
-    if (
-      dto.qualification !== undefined &&
-      (dto.qualification < 1 || dto.qualification > 5)
-    ) {
-      throw new BadRequestException(
-        'Qualification must be an integer between 1 and 5',
-      );
-    }
+    this.assertRatings(dto);
 
     // 3. Resolve status (support legacy mappings if any)
     const status: LeadStatus =
@@ -373,17 +379,7 @@ export class LeadsService {
     assertLeadAccess(existing, actor, 'canEdit');
 
     // 1. Rating validation
-    if (dto.strength !== undefined && (dto.strength < 1 || dto.strength > 5)) {
-      throw new BadRequestException('Strength must be an integer between 1 and 5');
-    }
-    if (
-      dto.qualification !== undefined &&
-      (dto.qualification < 1 || dto.qualification > 5)
-    ) {
-      throw new BadRequestException(
-        'Qualification must be an integer between 1 and 5',
-      );
-    }
+    this.assertRatings(dto);
 
     // 2. Opportunity migration handling
     let recommendedOpportunity = dto.recommendedOpportunity;
