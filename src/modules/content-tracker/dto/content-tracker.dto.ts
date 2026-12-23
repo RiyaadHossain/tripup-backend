@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -133,6 +135,55 @@ export class CreateEntryDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+
+  @IsOptional()
+  @IsUUID()
+  milestoneId?: string | null;
+
+  /** Log on someone else's behalf (Content Manager only). */
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+}
+
+/** One platform's share of a log. */
+export class EntryItemDto {
+  @IsUUID()
+  platformId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  quantity!: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(500, { each: true })
+  links?: string[];
+}
+
+/** A log covering several platforms, each with its own count and links. */
+export class CreateEntriesDto {
+  /** The day the content went live, YYYY-MM-DD. */
+  @IsDateString({ strict: true })
+  date!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(50)
+  @ArrayUnique((item: EntryItemDto) => item?.platformId, {
+    message: 'Each platform can only be listed once',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => EntryItemDto)
+  items!: EntryItemDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string | null;
 
   @IsOptional()
   @IsUUID()

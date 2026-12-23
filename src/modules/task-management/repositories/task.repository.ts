@@ -51,6 +51,15 @@ export class TaskRepository {
     return this.prisma.task.create({ data, include: TASK_INCLUDE });
   }
 
+  /** Creates every task, or none if one fails. */
+  async createMany(list: Prisma.TaskCreateInput[]) {
+    return this.prisma.$transaction(
+      list.map((data) =>
+        this.prisma.task.create({ data, include: TASK_INCLUDE }),
+      ),
+    );
+  }
+
   async findMany(filter: TaskQueryFilter, skip: number, take: number) {
     const where = this.buildWhere(filter);
 

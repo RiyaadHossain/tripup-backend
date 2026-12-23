@@ -19,7 +19,7 @@ import { perm } from 'src/common/constants/permissions.constant';
 import type { JwtPayload } from 'src/modules/auth/interfaces/jwt-payload.interface';
 
 import { TasksService } from '../services/tasks.service';
-import { CreateTaskDto } from '../dto/create-task.dto';
+import { CreateSeparateTasksDto, CreateTaskDto } from '../dto/create-task.dto';
 import { UpdateTaskDto } from '../dto/update-task.dto';
 import { QueryTasksDto } from '../dto/query-tasks.dto';
 import { UpdateTaskStatusDto } from '../dto/update-task-status.dto';
@@ -35,6 +35,16 @@ export class AdminTasksController {
   @Permission(perm('tasks', 'CREATE'))
   async create(@Body() dto: CreateTaskDto, @CurrentUser() user: JwtPayload) {
     return this.service.create(dto, user.sub, user);
+  }
+
+  /** One identical task per assignee. All are created, or none. */
+  @Post('separate')
+  @Permission(perm('tasks', 'CREATE'))
+  async createSeparate(
+    @Body() dto: CreateSeparateTasksDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.createSeparate(dto, user.sub, user);
   }
 
   @Get()

@@ -19,6 +19,7 @@ import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
 import type { JwtPayload } from 'src/modules/auth/interfaces/jwt-payload.interface';
 import { ContentTrackerService } from './content-tracker.service';
 import {
+  CreateEntriesDto,
   CreateEntryDto,
   CreatePlatformDto,
   OverviewQueryDto,
@@ -89,6 +90,17 @@ export class ContentTrackerController {
     @Query() q: OverviewQueryDto,
   ) {
     return this.service.createEntry(dto, user, q.tzOffset);
+  }
+
+  /** One log for several platforms, saved together or not at all. */
+  @Post('entries/batch')
+  @Permission(P('CREATE'))
+  createEntries(
+    @Body() dto: CreateEntriesDto,
+    @CurrentUser() user: JwtPayload,
+    @Query() q: OverviewQueryDto,
+  ) {
+    return this.service.createEntries(dto, user, q.tzOffset);
   }
 
   /** Own uploads need CREATE; anyone's need UPDATE (checked in the service). */

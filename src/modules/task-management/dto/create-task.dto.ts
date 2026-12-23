@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsDateString,
   IsEnum,
@@ -61,4 +63,13 @@ export class CreateTaskDto {
   @IsOptional()
   @IsUUID()
   departmentId?: string;
+}
+
+/** The same task for several people, as one task each. */
+export class CreateSeparateTasksDto extends CreateTaskDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  declare assigneeIds: string[];
 }

@@ -10,7 +10,7 @@ import { UserActivityService } from 'src/modules/user-activity/user-activity.ser
 import { NotificationsService } from 'src/modules/notifications/notifications.service';
 import { MailService } from 'src/modules/mail/mail.service';
 import { TaskRepository } from '../repositories/task.repository';
-import { CreateTaskDto } from '../dto/create-task.dto';
+import { CreateSeparateTasksDto, CreateTaskDto } from '../dto/create-task.dto';
 import { UpdateTaskDto } from '../dto/update-task.dto';
 import { QueryTasksDto } from '../dto/query-tasks.dto';
 import { UpdateTaskStatusDto } from '../dto/update-task-status.dto';
@@ -208,8 +208,55 @@ export class TasksService {
   // ---------------------------------------------------------------------------
 
   async create(dto: CreateTaskDto, userId: string, actor?: TaskActor) {
+    const assigneeIds = dto.assigneeIds ?? [];
+    const { data, mentionedIds } = await this.buildTask(dto, userId);
+    const task = await this.repository.create({
+      ...data,
+      ...this.assigneesInput(assigneeIds),
+    });
+    this.announceCreated(task, userId, assigneeIds);
+    this.announceMentions(task, userId, mentionedIds, assigneeIds);
+    return this.formatTaskResponse(task, actor);
+  }
+
+  /** The same task once per assignee, each with only that person on it. */
+  async createSeparate(
+    dto: CreateSeparateTasksDto,
+    userId: string,
+    actor?: TaskActor,
+  ) {
+    const assigneeIds = [...new Set(dto.assigneeIds)];
+    const { data, mentionedIds } = await this.buildTask(dto, userId);
+    const tasks = await this.repository.createMany(
+      assigneeIds.map((id) => ({ ...data, ...this.assigneesInput([id]) })),
+    );
+    tasks.forEach((task, i) =>
+      this.announceCreated(task, userId, [assigneeIds[i]]),
+    );
+    // Everyone mentioned hears about it once: on their own copy if they have
+    // one, otherwise on the first.
+    const others = mentionedIds.filter((id) => !assigneeIds.includes(id));
+    this.announceMentions(tasks[0], userId, others, []);
+    tasks.forEach((task, i) => {
+      if (mentionedIds.includes(assigneeIds[i]))
+        this.announceMentions(task, userId, [assigneeIds[i]], []);
+    });
+    return tasks.map((task) => this.formatTaskResponse(task, actor));
+  }
+
+  private assigneesInput(
+    ids: string[],
+  ): Pick<Prisma.TaskCreateInput, 'assignees'> {
+    if (!ids.length) return {};
+    return {
+      assignees: { create: ids.map((id) => ({ user: { connect: { id } } })) },
+    };
+  }
+
+  /** Checks and cleans a new task's content. Leaves out who it's assigned to. */
+  private async buildTask(dto: CreateTaskDto, userId: string) {
     const {
-      assigneeIds,
+      assigneeIds: _, // eslint-disable-line @typescript-eslint/no-unused-vars
       milestoneId,
       departmentId,
       parentId,
@@ -255,24 +302,24 @@ export class TasksService {
       ...(departmentId && { department: { connect: { id: departmentId } } }),
       ...(parentId && { parent: { connect: { id: parentId } } }),
       addedBy: userId ? { connect: { id: userId } } : undefined,
-      ...(assigneeIds?.length && {
-        assignees: {
-          create: assigneeIds.map((uid) => ({
-            user: { connect: { id: uid } },
-          })),
-        },
-      }),
     };
 
-    const task = await this.repository.create(data);
+    return { data, mentionedIds: verifiedMentionIds };
+  }
 
+  /** Logs a new task and tells the people it's assigned to. */
+  private announceCreated(
+    task: Awaited<ReturnType<TaskRepository['create']>>,
+    userId: string,
+    assigneeIds: string[],
+  ) {
     this.activityService.log('CREATE', 'tasks', userId, {
       id: task.id,
       name: task.title,
     });
 
     // Notify assignees (excluding creator)
-    if (assigneeIds?.length) {
+    if (assigneeIds.length) {
       this.notificationsService
         .notifyTaskAssigned({
           taskId: task.id,
@@ -285,17 +332,23 @@ export class TasksService {
         );
     }
 
-    if (assigneeIds?.length) this.emailAssignees(task, assigneeIds, userId);
+    if (assigneeIds.length) this.emailAssignees(task, assigneeIds, userId);
+  }
 
-    // Trigger mention notifications if present
-    if (verifiedMentionIds.length > 0) {
+  private announceMentions(
+    task: { id: string; number?: number | null; title: string },
+    userId: string,
+    mentionedIds: string[],
+    assigneeIds: string[],
+  ) {
+    if (mentionedIds.length > 0) {
       this.notificationsService
         .notifyTaskMention({
           taskId: task.id,
           taskTitle: this.label(task),
           actorId: userId,
           commentId: null,
-          mentionedUserIds: verifiedMentionIds,
+          mentionedUserIds: mentionedIds,
           creatorId: userId,
           assigneeIds,
         })
@@ -303,8 +356,6 @@ export class TasksService {
           console.error('[TasksService] Mention notification error:', err),
         );
     }
-
-    return this.formatTaskResponse(task, actor);
   }
 
   /** "TASK-12 Title", for notification text. */

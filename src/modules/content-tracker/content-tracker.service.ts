@@ -18,6 +18,7 @@ import {
   streaks,
 } from 'src/modules/users/member-performance.service';
 import {
+  CreateEntriesDto,
   CreateEntryDto,
   CreatePlatformDto,
   SetMilestoneTargetsDto,
@@ -151,6 +152,17 @@ export class ContentTrackerService {
   /* ------------------------------- entries ------------------------------- */
 
   async createEntry(dto: CreateEntryDto, user: JwtPayload, tzOffset = 0) {
+    const { platformId, quantity, links, ...rest } = dto;
+    const [entry] = await this.createEntries(
+      { ...rest, items: [{ platformId, quantity, links }] },
+      user,
+      tzOffset,
+    );
+    return entry;
+  }
+
+  /** Logs one or more platforms at once: all of them are saved, or none. */
+  async createEntries(dto: CreateEntriesDto, user: JwtPayload, tzOffset = 0) {
     const manager = can(user, 'UPDATE');
     const ownerId = dto.userId ?? user.sub;
     if (ownerId !== user.sub && !manager) {
@@ -159,10 +171,15 @@ export class ContentTrackerService {
       );
     }
     this.checkDate(dto.date, manager, tzOffset);
-    const platform = await this.platformOrThrow(dto.platformId);
-    if (!platform.active) {
-      throw new BadRequestException(`${platform.name} is turned off`);
+    const platforms = await this.prisma.contentPlatform.findMany({
+      where: { id: { in: dto.items.map((i) => i.platformId) } },
+      select: { id: true, name: true, active: true },
+    });
+    if (platforms.length !== dto.items.length) {
+      throw new NotFoundException('Platform not found');
     }
+    const off = platforms.find((p) => !p.active);
+    if (off) throw new BadRequestException(`${off.name} is turned off`);
     if (dto.milestoneId) await this.milestoneOrThrow(dto.milestoneId);
     if (ownerId !== user.sub) {
       const owner = await this.prisma.user.findUnique({
@@ -172,23 +189,26 @@ export class ContentTrackerService {
       if (!owner) throw new NotFoundException('Member not found');
     }
 
-    const entry = await this.prisma.contentEntry.create({
-      data: {
-        date: keyToDate(dto.date),
-        quantity: dto.quantity,
-        links: cleanLinks(dto.links),
-        note: dto.note?.trim() || null,
-        platformId: dto.platformId,
-        userId: ownerId,
-        milestoneId: dto.milestoneId || null,
-      },
-      include: this.entryInclude,
-    });
+    const rows = dto.items.map((item) => ({
+      date: keyToDate(dto.date),
+      quantity: item.quantity,
+      links: cleanLinks(item.links),
+      note: dto.note?.trim() || null,
+      platformId: item.platformId,
+      userId: ownerId,
+      milestoneId: dto.milestoneId || null,
+    }));
+    const entries = await this.prisma.$transaction(
+      rows.map((data) =>
+        this.prisma.contentEntry.create({ data, include: this.entryInclude }),
+      ),
+    );
+    const total = entries.reduce((sum, e) => sum + e.quantity, 0);
     void this.activity.log('CREATE', MODULE, user.sub, {
-      id: entry.id,
-      name: `${entry.quantity} ${platform.name} ${entry.quantity === 1 ? 'upload' : 'uploads'}`,
+      id: entries[0].id,
+      name: `${entries.map((e) => `${e.quantity} ${e.platform.name}`).join(', ')} ${total === 1 ? 'upload' : 'uploads'}`,
     });
-    return this.presentEntry(entry, user);
+    return entries.map((entry) => this.presentEntry(entry, user));
   }
 
   async updateEntry(
